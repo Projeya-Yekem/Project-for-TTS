@@ -30,8 +30,31 @@ def ensure_styles(doc):
         # Word reads bCs/szCs for Arabic; without the twins the style is ignored.
         rpr = style.element.get_or_add_rPr()
         for tag in ("b", "sz"):
-            if rpr.find(qn("w:" + tag)) is not None:
-                D.get_or_add(rpr, f"{tag}Cs", D.RPR_ORDER)
+            src = rpr.find(qn("w:" + tag))
+            if src is not None and rpr.find(qn("w:" + tag + "Cs")) is None:
+                twin = D.get_or_add(rpr, f"{tag}Cs", D.RPR_ORDER)
+                if src.get(qn("w:val")) is not None:
+                    twin.set(qn("w:val"), src.get(qn("w:val")))
+    # Compact built-in TOC 1 style so the table/figure index fits one page each.
+    try:
+        toc = doc.styles["TOC 1"]
+    except KeyError:
+        toc = doc.styles.add_style("TOC 1", WD_STYLE_TYPE.PARAGRAPH)
+        toc.base_style = doc.styles["Normal"]
+        # Word only applies built-in "toc 1" (styleId TOC1), not a custom style.
+        toc.element.attrib.pop(qn("w:customStyle"), None)
+        toc.element.find(qn("w:name")).set(qn("w:val"), "toc 1")
+    toc.font.name = "Times New Roman"
+    toc.font.size = Pt(11)
+    toc.paragraph_format.line_spacing = 1.0
+    toc.paragraph_format.space_before = Pt(0)
+    toc.paragraph_format.space_after = Pt(0)
+    rpr = toc.element.get_or_add_rPr()
+    src = rpr.find(qn("w:sz"))
+    if src is not None and rpr.find(qn("w:szCs")) is None:
+        twin = D.get_or_add(rpr, "szCs", D.RPR_ORDER)
+        if src.get(qn("w:val")) is not None:
+            twin.set(qn("w:val"), src.get(qn("w:val")))
 
 
 def start_chapter(ctx, number: int) -> None:
@@ -41,14 +64,15 @@ def start_chapter(ctx, number: int) -> None:
     ctx["fig_no"] = 0
 
 
-def chapter_heading(doc, ctx, ordinal: str, title: str) -> None:
+def chapter_heading(doc, ctx, ordinal: str, title: str, *, page_break_before: bool = False) -> None:
     """Bold 16 pt chapter title at the start (right) margin, on a new page.
 
     The Rojava guide right-aligns level-1 headings; only the covers and the
     abstracts are centred, so chapter titles use ``start`` here.
     """
     D.heading(doc, f"{ordinal}: {title}", 1, rtl=True, align="start",
-              size=16, bold=True, space_before=0, space_after=18)
+              size=16, bold=True, space_before=0, space_after=18,
+              page_break_before=page_break_before)
 
 
 def h2(doc, text: str) -> None:
@@ -75,9 +99,11 @@ def body_plain(doc, text: str, **kwargs):
     return D.para(doc, text, rtl=True, align="justify", **fmt)
 
 
-def labeled(doc, label: str, text: str):
+def labeled(doc, label: str, text: str, **kwargs):
     """Paragraph that opens with a bold lead-in, common in Arabic academic prose."""
-    p = D.para(doc, "", rtl=True, align="justify", **BODY_FORMAT)
+    fmt = dict(BODY_FORMAT)
+    fmt.update(kwargs)
+    p = D.para(doc, "", rtl=True, align="justify", **fmt)
     D.add_text(p, label + ": ", True, bold=True)
     D.add_text(p, text, True)
     return p

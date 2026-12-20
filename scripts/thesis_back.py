@@ -25,8 +25,8 @@ def build_references(doc, ctx) -> None:
         "جامعة روجآفا. (2026). دليل كتابة مشروع التخرج. كلية العلوم الطبيعية "
         "والتكنولوجيا، جامعة روجآفا، قامشلو، سوريا.",
         "فريق Kurmanji-TTS. (2026). Kurmanji-TTS: تطبيق سطح مكتب لتحويل النص إلى كلام "
-        "بالكرمانجية والعربية (الإصدار 1.0.0) [برمجية حاسوب]. "
-        "https://github.com/kban19/free-for-new",
+        "بالكرمانجية والعربية (الإصدار 1.0.0) [برمجية حاسوب — مستودع عام على GitHub: "
+        "https://github.com/Projeya-Yekem/Project-for-TTS بموجب رخصة MIT].",
     )
     for ref in arabic:
         D.para(doc, ref, rtl=True, align="start", size=14, line=1.5, space_after=10,
@@ -38,6 +38,9 @@ def build_references(doc, ctx) -> None:
     english = (
         "atenax. (2024). kurmanci-tts-piper [Model]. Hugging Face. "
         "https://huggingface.co/atenax/kurmanci-tts-piper",
+
+        "eSpeak NG. (2024). eSpeak NG text-to-speech engine [Computer software]. "
+        "GitHub. https://github.com/espeak-ng/espeak-ng",
 
         "Flet. (2024). Flet documentation: Build Flutter apps in Python. "
         "https://flet.dev/docs/",
@@ -61,6 +64,12 @@ def build_references(doc, ctx) -> None:
 
         "Microsoft. (2024). ONNX Runtime [Computer software]. https://onnxruntime.ai/",
 
+        "Phoonnx. (2024a). vits-kmr_latn-mms-graphemes [ONNX model export]. "
+        "Hugging Face. https://huggingface.co/Phoonnx/vits-kmr_latn-mms-graphemes",
+
+        "Phoonnx. (2024b). vits-ar-mms-graphemes [ONNX model export]. "
+        "Hugging Face. https://huggingface.co/Phoonnx/vits-ar-mms-graphemes",
+
         "Pratap, V., Tjandra, A., Shi, B., Tomasello, P., Babu, A., Kundu, S., Elkahky, "
         "A., Ni, Z., Vyas, A., Fazel-Zarandi, M., Baevski, A., Adi, Y., Zhang, X., Hsu, "
         "W.-N., Conneau, A., & Auli, M. (2023). Scaling speech technology to 1,000+ "
@@ -82,12 +91,6 @@ def build_references(doc, ctx) -> None:
         "synthesis. Speech Communication, 51(11), 1039-1064. "
         "https://doi.org/10.1016/j.specom.2009.04.004",
     )
-    english = list(english) + [
-        "eSpeak NG. (2024). eSpeak NG text-to-speech engine [Computer software]. GitHub. https://github.com/espeak-ng/espeak-ng",
-        "Phoonnx. (2024a). vits-kmr_latn-mms-graphemes [ONNX model export]. Hugging Face. https://huggingface.co/Phoonnx/vits-kmr_latn-mms-graphemes",
-        "Phoonnx. (2024b). vits-ar-mms-graphemes [ONNX model export]. Hugging Face. https://huggingface.co/Phoonnx/vits-ar-mms-graphemes",
-    ]
-    english.sort(key=lambda s: s.lower())
     for ref in english:
         D.para(doc, ref, rtl=False, align="start", size=12, line=1.3, space_after=8)
 
@@ -105,16 +108,16 @@ def build_appendices(doc, ctx) -> None:
     D.heading(doc, "الملحق أ: دليل التثبيت والتشغيل", 1, rtl=True, align="start")
     T.h2(doc, "أ-1 المتطلبات المسبقة")
     T.bullets(doc, [
-        "Python 3.10 أو أحدث (النسخة المستخدمة في التطوير 3.12 و3.13).",
+        "Python 3.10 أو أحدث (النسخة المستخدمة في الاختبارات والبناء 3.13.5).",
         "اتصال بالإنترنت لمرة واحدة فقط أثناء تشغيل أداة التجهيز.",
         "مساحة قرص لا تقل عن 400 ميغابايت للنماذج الثلاثة ومحرك Piper.",
         "Windows 10/11 للتشغيل الكامل، أو Linux مع حزمة aplay.",
     ])
     T.h2(doc, "أ-2 خطوات التثبيت")
     T.numbered(doc, [
-        "إنشاء بيئة افتراضية: python -m venv .venv",
-        "تفعيل البيئة: .venv\\Scripts\\activate على Windows أو source .venv/bin/activate على Linux.",
-        "تثبيت الاعتماديات: pip install -r requirements.txt",
+        "إنشاء بيئة افتراضية واحدة: python -m venv .build-venv",
+        "تفعيل البيئة: .build-venv\\Scripts\\activate على Windows أو source .build-venv/bin/activate على Linux.",
+        "تثبيت الاعتماديات: pip install -r requirements-build.txt (تشمل التشغيل والاختبارات الكاملة والبناء).",
         "تنزيل المحرك والنماذج: python setup_runtime.py",
         "تشغيل التطبيق: python main.py",
     ])
@@ -125,10 +128,13 @@ def build_appendices(doc, ctx) -> None:
                 "MSYS2. وعلى Linux يُشغَّل scripts/build_linux.sh بعد منحه صلاحية "
                 "التنفيذ.")
     T.h2(doc, "أ-4 التحقق من نجاح التثبيت")
-    T.body(doc, "أسرع تحقق هو تشغيل حزمة الاختبارات: "
-                "python tests\\test_kurmanji_tts.py، ويُتوقع أن تنتهي بعبارة OK مع "
-                "37 اختباراً. ثم تشغيل التطبيق والتأكد من ظهور شارة «النموذج جاهز» "
-                "باللون الأخضر في الشريط العلوي.")
+    T.body(doc, "أسرع تحقق هو تشغيل حزمة الاختبارات بالأمر الآتي:")
+    D.para(doc, ".build-venv\\Scripts\\python.exe tests\\test_kurmanji_tts.py",
+           rtl=False, align="left", size=12, bold=True, line=1.3,
+           space_before=2, space_after=4, font="Courier New")
+    T.body_plain(doc, "ويُتوقع أن ينتهي الأمر بعبارة OK مع 35 اختباراً. ثم تشغيل "
+                      "التطبيق والتأكد من ظهور شارة «النموذج جاهز» باللون الأخضر "
+                      "في الشريط العلوي.")
 
     # ---------------------------------------------------------------- Appendix B
     open_appendix("ب")
@@ -146,7 +152,7 @@ def build_appendices(doc, ctx) -> None:
         ["تحقق WAV إلزامي", "الثقة في مخرج المحرك", "منع عرض ملفات تالفة أو صامتة"],
         ["أسماء ملفات عشوائية", "اسم من نص المستخدم", "منع تسريب النص في أسماء الملفات"],
         ["تشغيل داخلي عبر winmm/aplay", "مشغل النظام الخارجي", "تجربة موحّدة بلا نوافذ"],
-        ["فصل اتجاه الصفحة عن الحقل", "rtl واحد للكل", "كرمانجية لاتينية داخل واجهة عربية"],
+        ["صفحة LTR مع أقسام عربية RTL", "rtl واحد للكل", "كرمانجية لاتينية داخل واجهة عربية وحقل LTR"],
         ["static captions + TOC fields", "SEQ fields لكل تسمية", "طباعة بلا حقول غير محدّثة"],
     ], widths=[3000, 2600, 3086], size=10)
 
@@ -155,7 +161,7 @@ def build_appendices(doc, ctx) -> None:
     T.new_page(doc)
     D.heading(doc, "الملحق ج: حالات الاختبار", 1, rtl=True, align="start")
     T.body(doc, "يُعرض هنا نموذج من حالات الاختبار المهمة مع المدخل المتوقع والمخرج "
-                "الفعلي. والحزمة الكاملة (37 اختباراً) موجودة في "
+                "الفعلي. والحزمة الكاملة (35 اختباراً) موجودة في "
                 "tests/test_kurmanji_tts.py.")
     T.table(doc, ctx, "حالات اختبار مختارة", [
         ["الحالة", "المدخل", "المتوقع", "النتيجة"],
@@ -166,7 +172,7 @@ def build_appendices(doc, ctx) -> None:
         ["سرعة 0.5", "length_scale = 2.0", "مدة أطول بأكثر من الضعف", "نجح"],
         ["متحدث 999", "معرّف خارج النطاق", "استثناء TTSEngineError", "نجح"],
         ["قاموس النطق", "PDF û USB", "pî dî ef û yû es bî", "نجح"],
-        ["عربي مع تشكيل", "الطالبُ قرأَ 2026", "بقاء الضمة و2026", "نجح"],
+        ["عربي مع تشكيل (دالة Piper: prepare_text_for_tts)", "الطالبُ قرأَ 2026", "بقاء الضمة و2026", "نجح"],
         ["تصفية MMS", "نص فيه أقواس وتعجب", "حذف الرموز غير المعروفة", "نجح"],
         ["ترجمة ناقصة", "مفتاح مفقود في لغة", "فشل الاختبار", "نجح"],
         ["مشغل خارجي", "os.startfile في الكود", "فشل الاختبار", "نجح"],
@@ -235,14 +241,14 @@ def build_abstract_en(doc, ctx) -> None:
         "speakers), mms_kmr and mms_ara (Meta MMS voices served through sherpa-onnx at "
         "16,000 Hz).",
 
-        "The system is divided into seven single-responsibility modules: interface, "
-        "configuration, text processing, engines, audio, localisation and runtime "
-        "setup. Every request follows one fixed pipeline: validate the text, normalise "
+        "The system is divided into eight single-responsibility modules: interface "
+        "behaviour, interface components, configuration, text processing, engines, "
+        "audio, localisation and runtime setup. Every request follows one fixed pipeline: validate the text, normalise "
         "it to Unicode NFC to protect Hawar characters, prepare engine-specific "
         "pronunciation input, synthesise off the UI thread, then validate the WAV "
         "header and frame count before the result is shown.",
 
-        "The automated suite passes 37 of 37 tests. A real-engine smoke test produced "
+        "The automated suite passes 35 of 35 tests. A real-engine smoke test produced "
         "valid, non-silent audio for all three profiles with no missing Hawar letters. "
         "The real-time factor reached approximately 0.06 for the longest Piper input, "
         "more than sixteen times faster than real time on a laptop CPU, while the MMS "
@@ -255,11 +261,11 @@ def build_abstract_en(doc, ctx) -> None:
         "outputs within non-commercial research use in accordance with the CC-BY-NC 4.0 "
         "licence of the Meta MMS models.",
     ):
-        D.para(doc, text, rtl=False, align="justify", size=14, line=1.5, space_after=8)
+        D.para(doc, text, rtl=False, align="justify", size=13, line=1.35, space_after=6)
 
     D.para(doc, "Keywords: text-to-speech, Kurmanji, Hawar alphabet, VITS, Piper, "
                 "Meta MMS, sherpa-onnx, Flet, offline desktop application.",
-           rtl=False, align="start", size=12, bold=True, line=1.4, space_before=8)
+           rtl=False, align="start", size=12, bold=True, line=1.3, space_before=6)
 
 
 def build_abstract_ku(doc, ctx) -> None:
@@ -274,18 +280,18 @@ def build_abstract_ku(doc, ctx) -> None:
         "Sepan bi Python û çarçoveya Flet-ê hatiye çêkirin, bi navrûyeke Material 3 ku "
         "sê zimanên navrûyê piştgirî dike: Erebî (ji rastê bo çepê), Kurmancî û Îngilîzî. "
         "Motora yekgirtî UnifiedTTSEngine her daxwazê ber bi yek ji sê profîlan ve dişîne: "
-        "piper_kmr (modela Piper VITS, 22,050 Hz, notûn axêver), mms_kmr û mms_ara "
+        "piper_kmr (modela Piper VITS, 22,050 Hz, 90 axêver), mms_kmr û mms_ara "
         "(modelên Meta MMS bi sherpa-onnx, 16,000 Hz).",
 
-        "Pergal li heft yekîneyên serbixwe hatiye dabeşkirin: navrû, mîheng, hilberîna "
-        "nivîsê, motor, deng, werger û amadekirina pêşîn. Her daxwaz di rêyeke yek "
+        "Pergal li heşt yekîneyên serbixwe hatiye dabeşkirin: navrû, pêkhateyên navrûyê, "
+        "mîheng, hilberîna nivîsê, motor, deng, werger û amadekirina pêşîn. Her daxwaz di rêyeke yekgirtî de "
         "derbas dibe: kontrola nivîsê, normalîzekirina Unicode NFC ji bo parastina tîpên "
         "Hawar, amadekirina bilêvkirinê li gorî motorê, hilberîna deng li derveyî "
         "xêza navrûyê, û paşê kontrola mecbûrî ya pela WAV berî nîşandana encamê.",
 
-        "Ceribandinên otomatîk 37 ji 37 derbas kirin, û ceribandina motora rastîn dengê "
+        "Ceribandinên otomatîk 35 ji 35 derbas kirin, û ceribandina motora rastîn dengê "
         "durist ji bo her sê profîlan hilberand, bê ku tîpeke Hawar winda bibe. "
-        "Faktora dema rastîn (RTF) li nêzîkê 0.06 bû ji bo dirêjtirîn nivîsa Piper, yanî "
+        "Faktora dema rastîn (RTF) li nêzîkî 0.06 bû ji bo dirêjtirîn nivîsa Piper, yanî "
         "ji dema rastîn zêdetirî şazdeh caran zûtir li ser CPU-ya laptopekê. Nirxandina "
         "guhdarîkirinê ya mirovan (MOS) hê nehatiye kirin û cihên wê di Beşa Çarem de "
         "bi awayekî eşkere vala hatine hiştin.",
@@ -335,7 +341,7 @@ def build_final_covers(doc, ctx) -> None:
 
     D.para(doc, "Prepared by:", rtl=False, align="center", size=13, bold=True, space_after=2)
     for name, sid in (("Luqman Ala Hussein", "ZKB-042"),
-                      ("Shirvan Mahmoud Abdo", "ZKB-035"),
+                      ("Sharvan Mahmoud Abdo", "ZKB-035"),
                       ("Amina Faseeh Hussein", "ZKB-010")):
         D.para(doc, f"{name}  -  {sid}", rtl=False, align="center", size=13,
                space_after=2)
@@ -368,7 +374,7 @@ def build_final_covers(doc, ctx) -> None:
            rtl=False, align="center", size=13, line=1.5, space_after=14)
 
     D.para(doc, "Amadekar:", rtl=False, align="center", size=13, bold=True, space_after=2)
-    for name in ("Luqman Ala Hussein", "Shirvan Mahmoud Abdo", "Amina Faseeh Hussein"):
+    for name in ("Luqman Ala Hussein", "Sharvan Mahmoud Abdo", "Amina Faseeh Hussein"):
         D.para(doc, name, rtl=False, align="center", size=13, space_after=2)
     D.para(doc, "", rtl=False, space_after=6)
     D.para(doc, "Şêwirmend: Eng. Amin Ali", rtl=False, align="center", size=13,

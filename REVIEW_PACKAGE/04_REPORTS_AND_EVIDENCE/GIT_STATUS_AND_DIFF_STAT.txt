@@ -1,0 +1,261 @@
+# لقطة حالة Git قبل الـ commit النهائي (سيُثبَّت على review-fixes ثم يُدمج سريعاً إلى main ويُدفع إلى Projeya-Yekem/Project-for-TTS).
+#$ git branch --show-current
+review-fixes
+
+#$ git remote -v
+origin	https://github.com/Projeya-Yekem/Project-for-TTS.git (fetch)
+origin	https://github.com/Projeya-Yekem/Project-for-TTS.git (push)
+
+#$ git log --oneline -3
+41ea2dd Archive legacy PROJECT_LOGIC.md for reference only
+fb5d811 Revise command for MMS long-text case execution
+4ba94b1 Correct number of automated unit tests in documentation
+
+#$ git status --short
+M  CONTRIBUTING.md
+M  LICENSE
+M  README.md
+A  REVIEW_PACKAGE/00_READ_ME_FIRST_AR.md
+A  REVIEW_PACKAGE/01_DOCUMENTS/Kurmanji-TTS_Defense_Presentation.pptx
+A  REVIEW_PACKAGE/01_DOCUMENTS/Kurmanji-TTS_Thesis_Rojava.docx
+A  REVIEW_PACKAGE/01_DOCUMENTS/Kurmanji-TTS_Thesis_Rojava.pdf
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/BEGINNER_GUIDE_AR.md
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/DEFENSE_QA_AR.md
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/FINAL_REVIEW_REPORT_AR.md
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/FOLDER_MAP_AR.md
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/LICENSE
+R  docs/legacy/PROJECT_LOGIC.md -> REVIEW_PACKAGE/02_GUIDES_AND_QA/PROJECT_LOGIC.md
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/README.md
+A  REVIEW_PACKAGE/02_GUIDES_AND_QA/THIRD-PARTY-LICENSES.md
+A  REVIEW_PACKAGE/03_SCREENSHOTS/01_main_ar_dark.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/02_main_light.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/03_main_ku.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/04_main_mms_ara.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/05_settings_dialog.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/06_error_or_empty_check.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s01_cover.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s05_models.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s08_arabic.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s09_warm.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s11_results.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s12_ui.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s13_licenses.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/pptx_s14_end.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_abstract_ar.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_abstract_en.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_appendix_a.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_config_settings_v5.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_fig_3_1.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_fig_4_1.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_index_figures.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_index_tables.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_kurte.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_limitations.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_memory_page.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_p01_cover.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_references.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_results.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_sec_3_13.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_table_2_2.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_table_4_5.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_ui_screenshots.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_ui_screenshots_2.png
+A  REVIEW_PACKAGE/03_SCREENSHOTS/doc_previews/thesis_ui_settings.png
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/CLEANUP_AND_DELETION_LOG_AR.md
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/DOCX_AUDIT_OUTPUT.txt
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/FINAL_REVIEW_REPORT_AR.md
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/GIT_STATUS_AND_DIFF_STAT.txt
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/TESTS_OUTPUT.txt
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/THESIS_AND_PPTX_CHANGES_AR.md
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/THIRD-PARTY-LICENSES.md
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/performance_data.json
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/requirements-build.txt
+A  REVIEW_PACKAGE/04_REPORTS_AND_EVIDENCE/requirements.txt
+M  THIRD-PARTY-LICENSES.md
+M  audio_player.py
+M  config.py
+A  docs/BEGINNER_GUIDE_AR.md
+D  docs/CODE_WALKTHROUGH_AR.md
+D  docs/DEFENSE_CHEATSHEET_AR.md
+A  docs/DEFENSE_QA_AR.md
+A  docs/FINAL_REVIEW_REPORT_AR.md
+A  docs/FOLDER_MAP_AR.md
+M  docs/Kurmanji-TTS_Defense_Presentation.pptx
+M  docs/Kurmanji-TTS_Thesis_Rojava.docx
+M  docs/Kurmanji-TTS_Thesis_Rojava.pdf
+A  docs/PROJECT_LOGIC.md
+D  docs/assets/architecture.png
+M  docs/assets/architecture_hybrid.png
+D  docs/assets/chart_dashboard.png
+D  docs/assets/chart_hybrid_audio.png
+D  docs/assets/chart_hybrid_gen.png
+D  docs/assets/chart_hybrid_rtf.png
+D  docs/assets/chart_hybrid_tests.png
+D  docs/assets/chart_performance.png
+D  docs/assets/chart_resources.png
+D  docs/assets/logo_lockup_dark.png
+D  docs/assets/logo_lockup_light.png
+D  docs/assets/logo_mark.png
+D  docs/assets/pipeline.png
+M  docs/assets/pipeline_hybrid.png
+M  docs/assets/thesis/fig_4_1_generation_time.png
+M  docs/assets/thesis/fig_4_2_rtf.png
+M  docs/assets/thesis/fig_4_3_resources.png
+D  docs/assets/ui_mockup.png
+M  docs/assets/vits_flow.png
+D  docs/legacy/Kurmanji-TTS_Graduation_Report.docx
+D  docs/legacy/Kurmanji-TTS_Graduation_Report.pdf
+D  docs/legacy/report_build_stats.json
+M  docs/performance_data.json
+A  docs/screenshots/01_main_ar_dark.png
+A  docs/screenshots/02_main_light.png
+A  docs/screenshots/03_main_ku.png
+A  docs/screenshots/04_main_mms_ara.png
+A  docs/screenshots/05_settings_dialog.png
+A  docs/screenshots/06_error_or_empty_check.png
+M  docs/smoke_results_2026-11-20.txt
+M  locales.py
+M  main.py
+A  requirements-build.txt
+M  requirements.txt
+D  scripts/_toc_cache.json
+M  scripts/build_linux.sh
+M  scripts/build_thesis.py
+M  scripts/build_windows.bat
+M  scripts/thesis_back.py
+M  scripts/thesis_ch1.py
+M  scripts/thesis_ch2.py
+M  scripts/thesis_ch3.py
+M  scripts/thesis_ch4.py
+M  scripts/thesis_common.py
+M  scripts/thesis_front.py
+M  setup_runtime.py
+M  tests/test_kurmanji_tts.py
+M  text_utils.py
+M  tts_engine.py
+M  ui_components.py
+
+#$ git diff --cached --stat
+ CONTRIBUTING.md                                    |   8 +-
+ LICENSE                                            |   2 +-
+ README.md                                          | 211 ++++++---
+ REVIEW_PACKAGE/00_READ_ME_FIRST_AR.md              |  76 +++
+ .../Kurmanji-TTS_Defense_Presentation.pptx         | Bin 0 -> 634962 bytes
+ .../01_DOCUMENTS/Kurmanji-TTS_Thesis_Rojava.docx   | Bin 0 -> 1195170 bytes
+ .../01_DOCUMENTS/Kurmanji-TTS_Thesis_Rojava.pdf    | Bin 0 -> 1545213 bytes
+ .../02_GUIDES_AND_QA/BEGINNER_GUIDE_AR.md          | 212 +++++++++
+ REVIEW_PACKAGE/02_GUIDES_AND_QA/DEFENSE_QA_AR.md   |  87 ++++
+ .../02_GUIDES_AND_QA/FINAL_REVIEW_REPORT_AR.md     | 128 +++++
+ REVIEW_PACKAGE/02_GUIDES_AND_QA/FOLDER_MAP_AR.md   |  69 +++
+ REVIEW_PACKAGE/02_GUIDES_AND_QA/LICENSE            |  21 +
+ .../02_GUIDES_AND_QA}/PROJECT_LOGIC.md             |  70 +--
+ REVIEW_PACKAGE/02_GUIDES_AND_QA/README.md          | 237 ++++++++++
+ .../02_GUIDES_AND_QA/THIRD-PARTY-LICENSES.md       |  34 ++
+ REVIEW_PACKAGE/03_SCREENSHOTS/01_main_ar_dark.png  | Bin 0 -> 61914 bytes
+ REVIEW_PACKAGE/03_SCREENSHOTS/02_main_light.png    | Bin 0 -> 62299 bytes
+ REVIEW_PACKAGE/03_SCREENSHOTS/03_main_ku.png       | Bin 0 -> 64398 bytes
+ REVIEW_PACKAGE/03_SCREENSHOTS/04_main_mms_ara.png  | Bin 0 -> 58204 bytes
+ .../03_SCREENSHOTS/05_settings_dialog.png          | Bin 0 -> 64620 bytes
+ .../03_SCREENSHOTS/06_error_or_empty_check.png     | Bin 0 -> 53669 bytes
+ .../03_SCREENSHOTS/doc_previews/pptx_s01_cover.png | Bin 0 -> 53930 bytes
+ .../doc_previews/pptx_s05_models.png               | Bin 0 -> 39579 bytes
+ .../doc_previews/pptx_s08_arabic.png               | Bin 0 -> 80055 bytes
+ .../03_SCREENSHOTS/doc_previews/pptx_s09_warm.png  | Bin 0 -> 31609 bytes
+ .../doc_previews/pptx_s11_results.png              | Bin 0 -> 114636 bytes
+ .../03_SCREENSHOTS/doc_previews/pptx_s12_ui.png    | Bin 0 -> 128633 bytes
+ .../doc_previews/pptx_s13_licenses.png             | Bin 0 -> 29356 bytes
+ .../03_SCREENSHOTS/doc_previews/pptx_s14_end.png   | Bin 0 -> 41027 bytes
+ .../doc_previews/thesis_abstract_ar.png            | Bin 0 -> 204059 bytes
+ .../doc_previews/thesis_abstract_en.png            | Bin 0 -> 229486 bytes
+ .../doc_previews/thesis_appendix_a.png             | Bin 0 -> 172352 bytes
+ .../doc_previews/thesis_config_settings_v5.png     | Bin 0 -> 194646 bytes
+ .../03_SCREENSHOTS/doc_previews/thesis_fig_3_1.png | Bin 0 -> 228405 bytes
+ .../03_SCREENSHOTS/doc_previews/thesis_fig_4_1.png | Bin 0 -> 193102 bytes
+ .../doc_previews/thesis_index_figures.png          | Bin 0 -> 100758 bytes
+ .../doc_previews/thesis_index_tables.png           | Bin 0 -> 133674 bytes
+ .../03_SCREENSHOTS/doc_previews/thesis_kurte.png   | Bin 0 -> 214773 bytes
+ .../doc_previews/thesis_limitations.png            | Bin 0 -> 216413 bytes
+ .../doc_previews/thesis_memory_page.png            | Bin 0 -> 214485 bytes
+ .../doc_previews/thesis_p01_cover.png              | Bin 0 -> 136643 bytes
+ .../doc_previews/thesis_references.png             | Bin 0 -> 203982 bytes
+ .../03_SCREENSHOTS/doc_previews/thesis_results.png | Bin 0 -> 167768 bytes
+ .../doc_previews/thesis_sec_3_13.png               | Bin 0 -> 228163 bytes
+ .../doc_previews/thesis_table_2_2.png              | Bin 0 -> 206306 bytes
+ .../doc_previews/thesis_table_4_5.png              | Bin 0 -> 221737 bytes
+ .../doc_previews/thesis_ui_screenshots.png         | Bin 0 -> 159016 bytes
+ .../doc_previews/thesis_ui_screenshots_2.png       | Bin 0 -> 155670 bytes
+ .../doc_previews/thesis_ui_settings.png            | Bin 0 -> 151226 bytes
+ .../CLEANUP_AND_DELETION_LOG_AR.md                 |  87 ++++
+ .../04_REPORTS_AND_EVIDENCE/DOCX_AUDIT_OUTPUT.txt  |   1 +
+ .../FINAL_REVIEW_REPORT_AR.md                      | 128 +++++
+ .../GIT_STATUS_AND_DIFF_STAT.txt                   | 105 +++++
+ .../04_REPORTS_AND_EVIDENCE/TESTS_OUTPUT.txt       |  42 ++
+ .../THESIS_AND_PPTX_CHANGES_AR.md                  | 100 ++++
+ .../THIRD-PARTY-LICENSES.md                        |  34 ++
+ .../04_REPORTS_AND_EVIDENCE/performance_data.json  |  86 ++++
+ .../04_REPORTS_AND_EVIDENCE/requirements-build.txt |  20 +
+ .../04_REPORTS_AND_EVIDENCE/requirements.txt       |   3 +
+ THIRD-PARTY-LICENSES.md                            |  22 +-
+ audio_player.py                                    |  30 +-
+ config.py                                          |  45 +-
+ docs/BEGINNER_GUIDE_AR.md                          | 212 +++++++++
+ docs/CODE_WALKTHROUGH_AR.md                        | 513 ---------------------
+ docs/DEFENSE_CHEATSHEET_AR.md                      |  68 ---
+ docs/DEFENSE_QA_AR.md                              |  87 ++++
+ docs/FINAL_REVIEW_REPORT_AR.md                     | 128 +++++
+ docs/FOLDER_MAP_AR.md                              |  69 +++
+ docs/Kurmanji-TTS_Defense_Presentation.pptx        | Bin 532701 -> 634962 bytes
+ docs/Kurmanji-TTS_Thesis_Rojava.docx               | Bin 2278075 -> 1195170 bytes
+ docs/Kurmanji-TTS_Thesis_Rojava.pdf                | Bin 1074495 -> 1545213 bytes
+ docs/PROJECT_LOGIC.md                              | 283 ++++++++++++
+ docs/assets/architecture.png                       | Bin 235325 -> 0 bytes
+ docs/assets/architecture_hybrid.png                | Bin 895515 -> 250229 bytes
+ docs/assets/chart_dashboard.png                    | Bin 104197 -> 0 bytes
+ docs/assets/chart_hybrid_audio.png                 | Bin 59169 -> 0 bytes
+ docs/assets/chart_hybrid_gen.png                   | Bin 70983 -> 0 bytes
+ docs/assets/chart_hybrid_rtf.png                   | Bin 69135 -> 0 bytes
+ docs/assets/chart_hybrid_tests.png                 | Bin 68785 -> 0 bytes
+ docs/assets/chart_performance.png                  | Bin 98238 -> 0 bytes
+ docs/assets/chart_resources.png                    | Bin 89127 -> 0 bytes
+ docs/assets/logo_lockup_dark.png                   | Bin 34403 -> 0 bytes
+ docs/assets/logo_lockup_light.png                  | Bin 34522 -> 0 bytes
+ docs/assets/logo_mark.png                          | Bin 11914 -> 0 bytes
+ docs/assets/pipeline.png                           | Bin 97185 -> 0 bytes
+ docs/assets/pipeline_hybrid.png                    | Bin 552332 -> 129322 bytes
+ docs/assets/thesis/fig_4_1_generation_time.png     | Bin 93792 -> 103356 bytes
+ docs/assets/thesis/fig_4_2_rtf.png                 | Bin 110520 -> 84841 bytes
+ docs/assets/thesis/fig_4_3_resources.png           | Bin 68577 -> 61837 bytes
+ docs/assets/ui_mockup.png                          | Bin 76330 -> 0 bytes
+ docs/assets/vits_flow.png                          | Bin 420067 -> 102704 bytes
+ docs/legacy/Kurmanji-TTS_Graduation_Report.docx    | Bin 886527 -> 0 bytes
+ docs/legacy/Kurmanji-TTS_Graduation_Report.pdf     | Bin 825126 -> 0 bytes
+ docs/legacy/report_build_stats.json                |   9 -
+ docs/performance_data.json                         |  10 +-
+ docs/screenshots/01_main_ar_dark.png               | Bin 0 -> 61914 bytes
+ docs/screenshots/02_main_light.png                 | Bin 0 -> 62299 bytes
+ docs/screenshots/03_main_ku.png                    | Bin 0 -> 64398 bytes
+ docs/screenshots/04_main_mms_ara.png               | Bin 0 -> 58204 bytes
+ docs/screenshots/05_settings_dialog.png            | Bin 0 -> 64620 bytes
+ docs/screenshots/06_error_or_empty_check.png       | Bin 0 -> 53669 bytes
+ docs/smoke_results_2026-11-20.txt                  |   3 +-
+ locales.py                                         |  48 +-
+ main.py                                            | 163 +++++--
+ requirements-build.txt                             |  20 +
+ requirements.txt                                   |   3 +-
+ scripts/_toc_cache.json                            | 364 ---------------
+ scripts/build_linux.sh                             |   7 +-
+ scripts/build_thesis.py                            |  37 +-
+ scripts/build_windows.bat                          |  32 +-
+ scripts/thesis_back.py                             |  70 +--
+ scripts/thesis_ch1.py                              |  19 +-
+ scripts/thesis_ch2.py                              |  12 +-
+ scripts/thesis_ch3.py                              | 115 +++--
+ scripts/thesis_ch4.py                              |  91 ++--
+ scripts/thesis_common.py                           |  38 +-
+ scripts/thesis_front.py                            |  60 +--
+ setup_runtime.py                                   |  30 +-
+ tests/test_kurmanji_tts.py                         |  37 +-
+ text_utils.py                                      |  38 +-
+ tts_engine.py                                      |  56 ++-
+ ui_components.py                                   |  54 ++-
+ 122 files changed, 3170 insertions(+), 1364 deletions(-)

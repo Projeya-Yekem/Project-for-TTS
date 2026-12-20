@@ -22,6 +22,11 @@ from pathlib import Path
 from typing import Optional
 
 
+# =============================================================================
+# === 1. ثوابت التطبيق الأساسية ===============================================
+# =============================================================================
+# كل القيم الثابتة التي يعرفها المشروع موجودة هنا مرة واحدة فقط.
+# مثال: أسماء المحركات الثلاثة (ENGINE_PROFILES) يجب ألا تُكتب يدوياً في ملف آخر.
 APP_NAME = "Kurmanji-TTS"
 APP_VERSION = "1.0.0"
 DEFAULT_SPEAKER_ID = 54
@@ -31,6 +36,11 @@ MMS_ARA_MODEL_FILENAME = "mms_ara/model.onnx"
 ENGINE_PROFILES = ("piper_kmr", "mms_kmr", "mms_ara")
 
 
+# =============================================================================
+# === 2. المسارات واكتشاف النماذج ومحرك Piper ==================================
+# =============================================================================
+# ملاحظة للمبتدئ: عندما يُغلَّف المشروع كملف .exe يفكّ PyInstaller ملفات
+# بايثون في مجلد مؤقت، لذلك نأخذ المسار من مكان ملف exe نفسه لا من __file__.
 def get_app_root() -> Path:
     """Return the application root, whether running from source or a frozen build.
 
@@ -103,6 +113,17 @@ def discover_default_piper(piper_dir: Path) -> Path:
     return candidates[0]
 
 
+# =============================================================================
+# === 3. ترحيل الإعدادات القديمة (Migration) ===================================
+# =============================================================================
+# المستخدم يحفظ إعداداته في settings.json. عندما نطوّر البرنامج تتغير أسماء
+# الحقول أو معانيها. بدل أن نخسر إعدادات المستخدم القديمة، نرقّي الملف خطوة
+# بخطوة حسب رقم settings_version:
+#   v1 -> v2 : تصحيح قيم الضجيج (noise) الافتراضية القديمة
+#   v2 -> v3 : تحويل length_scale إلى speech_speed (السرعة = 1 / length_scale)
+#   v3 -> v4 : إضافة لغة الواجهة ui_language
+#   v4 -> v5 : تثبيت المحرك engine_profile رسمياً في صيغة الملف
+# الرقم يُقرأ مرة واحدة في البداية، ثم يمر الملف القديم جداً على كل الخطوات.
 def _safe_settings_version(raw: dict) -> int:
     """Read ``settings_version`` defensively; a corrupted value means "oldest"."""
     try:
@@ -156,6 +177,17 @@ def _migrate_ui_language(raw: dict) -> None:
     raw["settings_version"] = 4
 
 
+def _migrate_engine_profile_v5(raw: dict) -> None:
+    """v4 -> v5: record ``engine_profile`` as an official v5 field.
+
+    ``engine_profile`` was already read by some v4 builds, but the version
+    number stayed at 4. This step makes the schema explicit and fills a safe
+    default for any old file that never had the key.
+    """
+    raw.setdefault("engine_profile", "piper_kmr")
+    raw["settings_version"] = 5
+
+
 def migrate_settings(raw: dict) -> dict:
     """Upgrade an on-disk settings dict to the current schema, step by step.
 
@@ -171,9 +203,16 @@ def migrate_settings(raw: dict) -> dict:
     _migrate_engine_profile(raw)
     if version < 4:
         _migrate_ui_language(raw)
+    if version < 5:
+        _migrate_engine_profile_v5(raw)
     return raw
 
 
+# =============================================================================
+# === 4. كائن الإعدادات AppSettings ===========================================
+# =============================================================================
+# هذا الكلاس هو "صندوق إعدادات المستخدم": كل حقل فيه يُحفظ في settings.json
+# ويُقرأ عند الإقلاع. لو حذف المستخدم الملف يعود البرنامج للقيم الافتراضية.
 @dataclass
 class AppSettings:
     """Persistent user and engine settings for Kurmanji-TTS."""
@@ -190,14 +229,18 @@ class AppSettings:
     ui_language: str = "ar"
     tts_language: str = "ku"
     engine_profile: str = "piper_kmr"
-    settings_version: int = 4
+    settings_version: int = 5
 
     @property
     def length_scale(self) -> float:
         """Piper phoneme length (inverse of the UI speed)."""
+        # المستخدم يعرف "السرعة" (1.5x = أسرع)، بينما Piper يفهم length_scale
+        # بالعكس (رقم أكبر = كلام أبطأ). لذلك نعكس القيمة هنا في مكان واحد فقط.
         return round(1.0 / self.speech_speed, 3)
 
     def __post_init__(self) -> None:
+        # يعمل تلقائياً بعد إنشاء الكائن: يملأ المسارات الفارغة ويقصّ القيم
+        # غير الصالحة (مثل سرعة خارج 0.5..1.5) إلى الافتراضي الآمن.
         root = get_app_root()
         if not self.model_path:
             self.model_path = str(discover_default_model(root / "models"))

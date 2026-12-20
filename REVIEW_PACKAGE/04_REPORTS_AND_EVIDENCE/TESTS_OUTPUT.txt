@@ -1,0 +1,42 @@
+test_bundled_model_paths_and_discovery (__main__.TestConfigAndEngine.test_bundled_model_paths_and_discovery) ... ok
+test_engine_profile_is_persisted_and_validated (__main__.TestConfigAndEngine.test_engine_profile_is_persisted_and_validated) ... ok
+test_error_handling_missing_model_and_invalid_speaker (__main__.TestConfigAndEngine.test_error_handling_missing_model_and_invalid_speaker) ... ok
+test_metadata_parsing_and_default_speaker_54 (__main__.TestConfigAndEngine.test_metadata_parsing_and_default_speaker_54) ... ok
+test_mms_profiles_generate_non_silent_wav (__main__.TestConfigAndEngine.test_mms_profiles_generate_non_silent_wav) ... ok
+test_oneshot_and_persistent_synthesis_with_speakers (__main__.TestConfigAndEngine.test_oneshot_and_persistent_synthesis_with_speakers) ... ok
+test_settings_persistence_and_model_discovery (__main__.TestConfigAndEngine.test_settings_persistence_and_model_discovery) ... ok
+test_speaker_metadata_labels_and_default (__main__.TestConfigAndEngine.test_speaker_metadata_labels_and_default) ... ok
+test_speech_speed_maps_to_inverse_length_scale (__main__.TestConfigAndEngine.test_speech_speed_maps_to_inverse_length_scale) ... ok
+test_unified_engine_profile_routing (__main__.TestConfigAndEngine.test_unified_engine_profile_routing) ... ok
+test_v2_settings_migrate_to_speech_speed (__main__.TestConfigAndEngine.test_v2_settings_migrate_to_speech_speed) ... ok
+test_v4_settings_migrate_to_v5_and_keep_profile (__main__.TestConfigAndEngine.test_v4_settings_migrate_to_v5_and_keep_profile) ... ok
+test_mci_full_control_cycle (__main__.TestInAppAudioPlayer.test_mci_full_control_cycle) ... ok
+test_no_external_player_symbols_in_source (__main__.TestInAppAudioPlayer.test_no_external_player_symbols_in_source) ... ok
+test_long_text_sentence_splitting (__main__.TestKurmanjiTextProcessing.test_long_text_sentence_splitting) ... ok
+test_unicode_nfc_normalization_and_special_chars (__main__.TestKurmanjiTextProcessing.test_unicode_nfc_normalization_and_special_chars) ... ok
+test_validation_and_analysis (__main__.TestKurmanjiTextProcessing.test_validation_and_analysis) ... ok
+test_whitespace_and_punctuation_preserved (__main__.TestKurmanjiTextProcessing.test_whitespace_and_punctuation_preserved) ... ok
+test_all_languages_have_identical_complete_keys (__main__.TestLocalization.test_all_languages_have_identical_complete_keys) ... ok
+test_arabic_bidi_isolates_and_ltr_containers (__main__.TestLocalization.test_arabic_bidi_isolates_and_ltr_containers) ... ok
+test_engine_message_follows_selected_language (__main__.TestLocalization.test_engine_message_follows_selected_language) ... ok
+test_key_translations (__main__.TestLocalization.test_key_translations) ... ok
+test_language_dropdown_uses_on_select_and_field_is_ltr (__main__.TestLocalization.test_language_dropdown_uses_on_select_and_field_is_ltr) ... ok
+test_rtl_direction_per_language (__main__.TestLocalization.test_rtl_direction_per_language) ... ok
+test_settings_dialog_labels_are_separate_and_rtl_set (__main__.TestLocalization.test_settings_dialog_labels_are_separate_and_rtl_set) ... ok
+test_ui_language_is_persisted (__main__.TestLocalization.test_ui_language_is_persisted) ... ok
+test_acronym_spelling (__main__.TestPronunciationPreparation.test_acronym_spelling) ... ok
+test_arabic_voice_preserves_diacritics_and_digits (__main__.TestPronunciationPreparation.test_arabic_voice_preserves_diacritics_and_digits) ... ok
+test_default_dict_is_created (__main__.TestPronunciationPreparation.test_default_dict_is_created) ... ok
+test_explicit_kurmanji_voice_keeps_legacy_behavior (__main__.TestPronunciationPreparation.test_explicit_kurmanji_voice_keeps_legacy_behavior) ... ok
+test_external_dict_and_acronyms (__main__.TestPronunciationPreparation.test_external_dict_and_acronyms) ... ok
+test_kurmanji_number_words (__main__.TestPronunciationPreparation.test_kurmanji_number_words) ... ok
+test_mms_ara_text_drops_digits_and_tashkeel_and_filters_unknown_symbols (__main__.TestPronunciationPreparation.test_mms_ara_text_drops_digits_and_tashkeel_and_filters_unknown_symbols) ... ok
+test_mms_kmr_text_uses_hawar_and_strips_unknown_symbols (__main__.TestPronunciationPreparation.test_mms_kmr_text_uses_hawar_and_strips_unknown_symbols) ... ok
+test_ast_syntax_and_no_gpl_on_core_files (__main__.TestSyntaxAndMITCompliance.test_ast_syntax_and_no_gpl_on_core_files) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 5.156s
+
+OK
+
+Total test suite wall time: 5.157s | Python Peak RSS: 0.00 MB

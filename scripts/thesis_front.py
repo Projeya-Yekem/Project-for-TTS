@@ -16,7 +16,7 @@ TITLE_AR = "تصميم وتطوير نظام ذكي لتحويل النص إلى
 
 STUDENTS = (
     ("لقمان آلا حسين", "ZKB-042"),
-    ("شرفان محمود عبده", "ZKB-035"),
+    ("شرفان محمود عبدو", "ZKB-035"),
     ("أمينة فسيح حسين", "ZKB-010"),
 )
 SUPERVISOR = "المهندس أمين علي"
@@ -176,57 +176,57 @@ def build_abstract_ar(doc, ctx, new_page: bool = True) -> None:
                 "على Kurmanji، بتردد 22,050 Hz وتسعين متحدثاً)، وmms_kmr وmms_ara "
                 "(نموذجا Meta MMS عبر sherpa-onnx بتردد 16,000 Hz).")
 
-    T.body(doc, "تتوزّع مسؤوليات النظام على سبع وحدات مستقلة: الواجهة، والتهيئة، "
-                "ومعالجة النص، والمحركات، والصوت، والترجمة، والتنزيل الأولي. ويمرّ الطلب "
+    T.body(doc, "تتوزّع مسؤوليات النظام على ثماني وحدات مستقلة: الواجهة والسلوك، "
+                "وبناء عناصر الواجهة، والتهيئة، ومعالجة النص، والمحركات، والصوت، "
+                "والترجمة، والتنزيل الأولي. ويمرّ الطلب "
                 "في مسار واحد ثابت: تحقّق من النص، ثم تطبيع Unicode من نوع NFC لحماية "
                 "حروف Hawar، ثم تجهيز نطقي خاص بكل محرك، ثم توليد غير متزامن خارج خيط "
                 "الواجهة، ثم تحقّق إلزامي من سلامة ترويسة ملف WAV قبل عرض النتيجة.")
 
-    T.body(doc, "أظهرت الاختبارات الآلية نجاح 37 اختباراً من 37، وتحقّق اختبار المحرك "
+    T.body(doc, "أظهرت الاختبارات الآلية نجاح 35 اختباراً من 35، وتحقّق اختبار المحرك "
                 "الحقيقي من إنتاج ملفات صوتية صحيحة في الأنماط الثلاثة، مع بقاء حروف "
                 "Hawar كاملة في المخرجات. وبلغ عامل الزمن الحقيقي RTF نحو 0.06 في أطول "
                 "نصوص Piper، أي أسرع من الزمن الحقيقي بأكثر من ستة عشر ضعفاً على معالج "
                 "محمول، بينما بقي بين 0.27 و0.30 في نمطي MMS. ولم يُنفَّذ بعد التقييم "
-                "السمعي البشري، وتُركّ مواضعه موسومة صراحةً في الفصل الرابع.")
+                "السمعي البشري، وتُركت مواضعه موسومة صراحةً في الفصل الرابع.")
 
     T.body(doc, "يوصي المشروع بتوسيع التقييم السمعي، وإضافة نماذج كرمانجية أحدث، "
                 "وتحسين معالجة الأرقام والمصطلحات الدخيلة، مع إبقاء النواتج في نطاق "
                 "الاستخدام البحثي غير التجاري احتراماً لترخيص نماذج Meta MMS.")
 
     D.para(doc, "الكلمات المفتاحية: تحويل النص إلى كلام، الكرمانجية، حروف Hawar، "
-                "VITS، Piper، Meta MMS، sherpa-onnx، Flet، تطبيق أوفلاين.",
-           rtl=True, align="justify", size=12, bold=True, line=1.4, space_before=8)
-
-
-def _render_index_table(doc, title: str, rows: list[list[str]]) -> None:
-    D.heading(doc, title, 1, rtl=True, align="center", space_after=12)
-    D.add_table(doc, rows, widths=[7486, 1200], rtl=True, size=10)
+                "VITS، Piper، Meta MMS، sherpa-onnx، Flet، تطبيق أوفلاين.\u200f",
+           rtl=True, align="start", size=12, bold=True, line=1.4, space_before=8)
 
 
 def build_toc_and_indexes(doc, ctx) -> None:
-    """Table of Contents, List of Tables, List of Figures, and Abbreviations."""
-    import json as _json
-    from pathlib import Path as _Path
-    cache_path = _Path(__file__).resolve().parent / "_toc_cache.json"
-    cache = _json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else None
+    """Table of contents, index of tables, index of figures and abbreviations."""
+    T.new_page(doc)
+    D.add_toc(
+        doc,
+        instr='TOC \\o "1-3" \\h \\z \\u',
+        title="فهرس المحتويات",
+        hint="اضغط Ctrl+A ثم F9 لتحديث الفهرس وأرقام الصفحات.",
+        rtl=True,
+    )
 
     T.new_page(doc)
-    if cache and cache.get("toc"):
-        _render_index_table(doc, "فهرس المحتويات", cache["toc"])
-    else:
-        D.add_toc(doc, instr='TOC \\o "1-3" \\h \\z \\u', title="فهرس المحتويات", hint="", rtl=True)
+    D.add_toc(
+        doc,
+        instr='TOC \\h \\z \\t "TableCaption,1"',
+        title="فهرس الجداول",
+        hint="اضغط Ctrl+A ثم F9 لتحديث فهرس الجداول.",
+        rtl=True,
+    )
 
     T.new_page(doc)
-    if cache and cache.get("tables"):
-        _render_index_table(doc, "فهرس الجداول", cache["tables"])
-    else:
-        D.add_toc(doc, instr='TOC \\h \\z \\t "TableCaption,1"', title="فهرس الجداول", hint="", rtl=True)
-
-    T.new_page(doc)
-    if cache and cache.get("figures"):
-        _render_index_table(doc, "فهرس الأشكال", cache["figures"])
-    else:
-        D.add_toc(doc, instr='TOC \\h \\z \\t "FigureCaption,1"', title="فهرس الأشكال", hint="", rtl=True)
+    D.add_toc(
+        doc,
+        instr='TOC \\h \\z \\t "FigureCaption,1"',
+        title="فهرس الأشكال",
+        hint="اضغط Ctrl+A ثم F9 لتحديث فهرس الأشكال.",
+        rtl=True,
+    )
 
     T.new_page(doc)
     D.heading(doc, "جدول الاختصارات والرموز", 1, rtl=True, align="center", space_after=14)

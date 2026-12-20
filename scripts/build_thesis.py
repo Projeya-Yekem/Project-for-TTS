@@ -64,8 +64,12 @@ def load_smoke() -> list:
     return rows
 
 
-def _series(rows, prefix):
-    pts = [(r["chars"], r["gen"]) for r in rows if r["name"].startswith(prefix) and "_ls" not in r["name"]]
+def _series(rows, prefix, *, exclude=()):
+    pts = [
+        (r["chars"], r["gen"])
+        for r in rows
+        if r["name"].startswith(prefix) and r["name"] not in exclude
+    ]
     return sorted(pts)
 
 
@@ -93,19 +97,20 @@ def make_charts(perf: dict, rows: list) -> dict:
 
     # ---- Figure 4-1: generation time vs text length
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
-    for prefix, label, style in (
-        ("oneshot_", "Piper (single call)", "o-"),
-        ("persist_", "Piper (warm process)", "s-"),
-        ("mms_kmr_", "Meta MMS (kmr)", "^-"),
-        ("mms_ara_", "Meta MMS (ara)", "v-"),
+    for prefix, label, style, color, exclude in (
+        ("oneshot_", "Piper (single call)", "o-", None, ()),
+        ("persist_", "Piper (warm process)", "s-", None, ("persist_ls060", "persist_ls150")),
+        ("mms_kmr_", "Meta MMS (kmr)", "^-", "#8C5A2E", ()),
+        ("mms_ara_", "Meta MMS (ara)", "D--", "#B00020", ()),
     ):
-        pts = _series(rows, prefix)
+        pts = _series(rows, prefix, exclude=exclude)
         if pts:
             xs, ys = zip(*pts)
-            ax.plot(xs, ys, style, label=label, linewidth=1.8, markersize=6)
+            ax.plot(xs, ys, style, label=label, linewidth=1.8, markersize=6,
+                    color=color)
     ax.set_xlabel("Input length (characters)")
     ax.set_ylabel("Generation time (seconds)")
-    ax.set_title("Generation time versus input length", fontsize=11)
+    ax.set_title("Generation time versus input length (2026-11-20)", fontsize=11)
     ax.legend(frameon=False, fontsize=9)
     figs["gen"] = _save(fig, "fig_4_1_generation_time.png")
 
@@ -147,9 +152,9 @@ def make_charts(perf: dict, rows: list) -> dict:
         ("Peak, long mms_ara", perf["memory"]["peak_rss_mb_long_mms_ara"]),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4))
-    for ax, data, title, color in (
-        (axes[0], sizes, "Model file size (MB)", "#2E5E8C"),
-        (axes[1], memory, "Measured memory (MB)", "#8C5A2E"),
+    for ax, data, title, color, fmt in (
+        (axes[0], sizes, "Model file size (MiB)", "#2E5E8C", "{:.2f}"),
+        (axes[1], memory, "Measured memory (MB), 2026-11-20", "#8C5A2E", "{:.1f}"),
     ):
         labels = [d[0] for d in data]
         values = [d[1] for d in data]
@@ -158,10 +163,10 @@ def make_charts(perf: dict, rows: list) -> dict:
         ax.set_yticklabels(labels, fontsize=9)
         ax.invert_yaxis()
         for b, v in zip(bars, values):
-            ax.text(v + 2, b.get_y() + b.get_height() / 2, f"{v:.1f}",
-                    va="center", fontsize=8)
+            ax.text(v + (2 if max(values) > 500 else 1.5), b.get_y() + b.get_height() / 2,
+                    fmt.format(v), va="center", fontsize=8)
         ax.set_title(title, fontsize=10)
-        ax.set_xlim(0, max(values) * 1.22)
+        ax.set_xlim(0, max(values) * 1.24)
     fig.tight_layout()
     figs["res"] = _save(fig, "fig_4_3_resources.png")
     return figs

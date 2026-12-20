@@ -18,8 +18,12 @@ import flet as ft
 
 from config import APP_NAME
 
-# Latin/numeric values are wrapped in these two marks inside RTL paragraphs;
-# without them "RTF: 0.08" can be reordered into "0.08 :RTF" by the text engine.
+# =============================================================================
+# === 1. أدوات اتجاه النص (BiDi) ==============================================
+# =============================================================================
+# لماذا نغلّف الأرقام والكلمات اللاتينية بـ \u2066 ... \u2069؟
+# داخل صفحة عربية (RTL) قد يقلب العارض ترتيب "RTF: 0.08" إلى "0.08 :RTF".
+# هذان الرمزان يعزلان القيمة اللاتينية ويحافظان على ترتيبها الصحيح.
 ISOLATE_START = "\u2066"
 ISOLATE_END = "\u2069"
 
@@ -35,7 +39,11 @@ def mixed_text_row(
     size: int = 12,
     color: object = None,
 ) -> ft.Row:
-    """Build a label from separate RTL/LTR Text nodes instead of mixing scripts."""
+    """Build a label from separate RTL/LTR Text nodes instead of mixing scripts.
+
+    لماذا صف من نصوص منفصلة؟ لأن خلط العربية واللاتينية في نفس النص قد يقلب
+    الترتيب؛ نعطي كل جزء Text مستقلة باتجاهه الصحيح.
+    """
     controls = []
     for text, latin in parts:
         if not text:
@@ -43,7 +51,7 @@ def mixed_text_row(
         rtl_flag = page_is_rtl and not latin
         controls.append(
             ft.Text(
-                text,
+                ltr(text) if latin else text,
                 size=size,
                 color=color or ft.Colors.OUTLINE,
                 rtl=rtl_flag,
@@ -53,6 +61,9 @@ def mixed_text_row(
     return ft.Row(controls, spacing=6)
 
 
+# =============================================================================
+# === 2. الشريط العلوي وشريط الخطأ والعدّادات ==================================
+# =============================================================================
 def build_top_bar(t: Callable[..., str], lang: str, dark: bool) -> SimpleNamespace:
     """Status pill, app identity, language switcher and the two window actions."""
     icon = ft.Icon(ft.Icons.CIRCLE, size=12, color=ft.Colors.AMBER)
@@ -161,16 +172,20 @@ def build_counter_bar(t: Callable[..., str]) -> SimpleNamespace:
     char_value = ft.Text(ltr("0"), size=12, color=ft.Colors.OUTLINE)
     word_value = ft.Text(ltr("0"), size=12, color=ft.Colors.OUTLINE)
     hawar_value = ft.Text(ltr("—"), size=12, color=ft.Colors.PRIMARY)
+    mms_note = ft.Text(
+        "", size=11, color=ft.Colors.PRIMARY, visible=False,
+        text_align=ft.TextAlign.RIGHT,
+    )
     row = ft.Row(
         [
             ft.Row([char_label, char_value], spacing=4, tight=True),
-            ft.Text("|", size=12, color=ft.Colors.OUTLINE),
             ft.Row([word_label, word_value], spacing=4, tight=True),
             ft.Row([hawar_label, hawar_value], spacing=4, tight=True),
+            mms_note,
         ],
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         wrap=True,
-        spacing=10,
+        spacing=16,
     )
     return SimpleNamespace(
         counters_row=row,
@@ -180,11 +195,19 @@ def build_counter_bar(t: Callable[..., str]) -> SimpleNamespace:
         word_value=word_value,
         hawar_label=hawar_label,
         hawar_value=hawar_value,
+        mms_note=mms_note,
     )
 
 
+# =============================================================================
+# === 3. محرر النص والأمثلة والمحددات وشريط السرعة ==============================
+# =============================================================================
 def build_editor(t: Callable[..., str]) -> SimpleNamespace:
-    """Editor label and the multiline field; the card adds the LTR container."""
+    """Editor label and the multiline field; the card adds the LTR container.
+
+    ملاحظة: الحقل هنا LTR دائماً لأن الكورمانجية تُكتب من اليسار. وضع المحرر
+    داخل Container(rtl=False) موجود في main.py حتى لا يتأثر باتجاه الصفحة العربية.
+    """
     primary = ft.Text(
         t("input_label_primary"),
         size=12,
@@ -201,8 +224,8 @@ def build_editor(t: Callable[..., str]) -> SimpleNamespace:
     field = ft.TextField(
         hint_text=t("input_hint"),
         multiline=True,
-        min_lines=5,
-        max_lines=9,
+        min_lines=4,
+        max_lines=6,
         text_size=16,
         rtl=False,
         text_align=ft.TextAlign.LEFT,
@@ -289,6 +312,9 @@ def build_speed_control(t: Callable[..., str], settings) -> SimpleNamespace:
     )
 
 
+# =============================================================================
+# === 4. البطاقات الثلاث: التحكم والمشغّل والمقاييس =============================
+# =============================================================================
 def build_controls_card(
     profile_dropdown: ft.Dropdown,
     speaker_dropdown: ft.Dropdown,
@@ -300,7 +326,7 @@ def build_controls_card(
     """Engine card: which voice, which speaker, how fast, and the generate button."""
     return ft.Card(
         content=ft.Container(
-            padding=18,
+            padding=12,
             content=ft.Column(
                 [
                     ft.Row(
@@ -311,11 +337,12 @@ def build_controls_card(
                             generate_button,
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        spacing=10,
                         wrap=True,
                     ),
                     progress_bar,
                 ],
-                spacing=12,
+                spacing=6,
             ),
         )
     )
@@ -396,7 +423,7 @@ def build_player_card(
     """Player card: transport controls, progress, measured metrics and export."""
     return ft.Card(
         content=ft.Container(
-            padding=18,
+            padding=12,
             content=ft.Column(
                 [
                     ft.Row(
@@ -413,9 +440,10 @@ def build_player_card(
                     ft.Row(
                         [metrics_row, save_button],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        spacing=10,
                     ),
                 ],
-                spacing=12,
+                spacing=6,
             ),
         )
     )

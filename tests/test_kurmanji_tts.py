@@ -199,6 +199,30 @@ class TestConfigAndEngine(unittest.TestCase):
         self.assertEqual(AppSettings.load(cfg_file).engine_profile, "mms_ara")
         self.assertEqual(AppSettings(engine_profile="xx").engine_profile, "piper_kmr")
 
+    def test_v4_settings_migrate_to_v5_and_keep_profile(self) -> None:
+        cfg_file = self.tmp_dir / "v4_settings.json"
+        cfg_file.write_text(
+            json.dumps({
+                "engine_profile": "mms_ara",
+                "ui_language": "en",
+                "settings_version": 4,
+            }),
+            encoding="utf-8",
+        )
+        upgraded = AppSettings.load(cfg_file)
+        self.assertEqual(upgraded.settings_version, 5)
+        self.assertEqual(upgraded.engine_profile, "mms_ara")
+        self.assertEqual(upgraded.ui_language, "en")
+
+        legacy_v4 = self.tmp_dir / "v4_no_profile.json"
+        legacy_v4.write_text(
+            json.dumps({"ui_language": "ar", "settings_version": 4}),
+            encoding="utf-8",
+        )
+        fallback = AppSettings.load(legacy_v4)
+        self.assertEqual(fallback.settings_version, 5)
+        self.assertEqual(fallback.engine_profile, "piper_kmr")
+
     def test_unified_engine_profile_routing(self) -> None:
         engine = UnifiedTTSEngine(
             piper_path=self.mock_piper,
@@ -259,7 +283,7 @@ class TestConfigAndEngine(unittest.TestCase):
         )
         legacy = AppSettings.load(cfg_file)
         self.assertEqual(legacy.speech_speed, 0.5)
-        self.assertEqual(legacy.settings_version, 4)
+        self.assertEqual(legacy.settings_version, 5)
         self.assertEqual(legacy.ui_language, "ar")
         self.assertNotIn("length_scale", asdict(legacy))
 
@@ -481,7 +505,7 @@ class TestLocalization(unittest.TestCase):
         AppSettings(ui_language="en").save(cfg_file)
         loaded = AppSettings.load(cfg_file)
         self.assertEqual(loaded.ui_language, "en")
-        self.assertEqual(loaded.settings_version, 4)
+        self.assertEqual(loaded.settings_version, 5)
         self.assertEqual(AppSettings(ui_language="xx").ui_language, "ar")
 
     def test_engine_message_follows_selected_language(self) -> None:
@@ -565,12 +589,13 @@ class TestPronunciationPreparation(unittest.TestCase):
         self.assertNotIn("2026", prepared)
         self.assertIn("du hezar û bîst û şeş", prepared)
 
-    def test_mms_ara_text_keeps_digits_and_filters_unknown_symbols(self) -> None:
+    def test_mms_ara_text_drops_digits_and_tashkeel_and_filters_unknown_symbols(self) -> None:
         source = "مَرْحَباً (2026) بالعربية."
         prepared = prepare_text_for_mms(source, "ar")
         self.assertNotIn("(", prepared)
         self.assertNotIn(")", prepared)
-        # The MMS Arabic character vocabulary has neither digits nor tashkeel.
+        # The MMS Arabic character vocabulary has neither digits nor tashkeel,
+        # so prepare_text_for_mms removes both (it does NOT keep digits).
         self.assertNotIn("2026", prepared)
         self.assertNotIn("\u064e", prepared)
 
@@ -620,8 +645,8 @@ class TestInAppAudioPlayer(unittest.TestCase):
             self.assertNotIn(forbidden, source)
 
 
-class TestSyntaxAndProprietaryCompliance(unittest.TestCase):
-    def test_ast_syntax_and_no_gpl_on_proprietary_files(self) -> None:
+class TestSyntaxAndMITCompliance(unittest.TestCase):
+    def test_ast_syntax_and_no_gpl_on_core_files(self) -> None:
         py_files = [
             "main.py",
             "config.py",

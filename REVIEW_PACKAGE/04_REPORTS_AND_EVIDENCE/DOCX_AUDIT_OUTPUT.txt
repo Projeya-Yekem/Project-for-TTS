@@ -1,0 +1,1 @@
+OK: Zero OOXML or bidi issues found.

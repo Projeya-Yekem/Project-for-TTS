@@ -14,6 +14,14 @@ No function here runs synthesis on the UI thread: the engine call goes through
 ``asyncio.to_thread`` so the window keeps repainting while the CPU is busy.
 """
 
+# ملاحظة للمبتدئ: كيف تُبنى هذه النافذة؟
+# 1) create_screen: نقرأ الإعدادات وننشئ المحرك والمشغل.
+# 2) create_widgets + build_layout: نرسم العناصر (شكلها في ui_components.py).
+# 3) wire_events: نربط كل زر/حقل بدالته، أي "عندما يحدث كذا نفّذ الدالة كذا".
+# 4) main: كل ما سبق بالترتيب ثم نسلم التحكم لـ Flet.
+# القاعدة الذهبية: أي عملية ثقيلة (توليد الصوت) تُنفَّذ في خيط خلفي عبر
+# asyncio.to_thread حتى لا تتجمد النافذة أثناء الانتظار.
+
 from __future__ import annotations
 
 import asyncio
@@ -75,6 +83,9 @@ from ui_components import (
     mixed_text_row,
 )
 
+# =============================================================================
+# === 1. الثوابت وأدوات مساعدة ================================================
+# =============================================================================
 # Models that ship inside the app's own models/ folder. A saved path pointing at
 # one of these is re-derived from the active profile; any other path is a
 # deliberate user choice and must survive a restart untouched.
@@ -93,6 +104,9 @@ except ImportError:
     pass
 
 
+# =============================================================================
+# === 2. حالة الشاشة (Screen) ==================================================
+# =============================================================================
 @dataclass
 class Screen:
     """Mutable window state shared by the small handler functions below.
@@ -118,7 +132,9 @@ class Screen:
         return translate(self.lang, key, **kwargs)
 
 
-# --------------------------------------------------------------- pure helpers
+# =============================================================================
+# === 3. دوال مساعدة نقية (بلا واجهة ولا ملفات) ================================
+# =============================================================================
 def resolve_startup_model_path(settings: AppSettings, root: Path) -> None:
     """Keep a saved engine profile and its bundled model path in sync on startup.
 
@@ -143,6 +159,8 @@ def build_tts_text(engine_profile: str, normalized_text: str) -> str:
     unknown symbols removed. Keeping the choice here means the UI never needs to
     know which engine is active.
     """
+    # هنا نختار "نسخة النطق" المناسبة للمحرك الحالي. النص المعروض للمستخدم
+    # لا يتغير؛ فقط النسخة التي ترسل إلى المحرك هي التي تمر بهذه التجهيزات.
     if engine_profile == "mms_kmr":
         return prepare_text_for_mms(normalized_text, "kmr")
     if engine_profile == "mms_ara":
@@ -163,7 +181,9 @@ def selected_value(event: object, allowed: tuple) -> Optional[str]:
     return selected if selected in allowed else None
 
 
-# ------------------------------------------------------------------- widgets
+# =============================================================================
+# === 4. إنشاء عناصر الواجهة ===================================================
+# =============================================================================
 def create_widgets(t, settings: AppSettings) -> SimpleNamespace:
     """Build every control once, from the top bar down to the player row."""
     parts: dict = {}
@@ -188,33 +208,36 @@ def create_widgets(t, settings: AppSettings) -> SimpleNamespace:
 def build_input_card(w: SimpleNamespace) -> ft.Card:
     """Text card: quick samples, the editor itself, and the live counters."""
     text_input = w.text_input
+    samples_header_row = ft.Row(
+        [w.samples_label, w.clear_button],
+        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+    )
+    editor_container = ft.Container(content=text_input, rtl=False, expand=True)
+    w.samples_header_row = samples_header_row
+    w.editor_container = editor_container
     return ft.Card(
-        expand=True,
         content=ft.Container(
-            padding=18,
-            expand=True,
+            padding=12,
             content=ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-                expand=True,
                 controls=[
-                    ft.Row(
-                        [w.samples_label, w.clear_button],
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    ),
+                    samples_header_row,
                     w.sample_chips,
                     w.input_label_row,
                     # The field itself stays LTR for Kurmanji; the container keeps
                     # that direction even when the rest of the page is Arabic RTL.
-                    ft.Container(content=text_input, rtl=False, expand=True),
+                    editor_container,
                     w.counters_row,
                 ],
-                spacing=12,
+                spacing=6,
             ),
         ),
     )
 
 
-# ------------------------------------------------------------- small helpers
+# =============================================================================
+# === 5. أحداث النص والخطأ والملف الشخصي =======================================
+# =============================================================================
 def show_error(screen: Screen, message: str) -> None:
     """Show a dismissible inline banner instead of a modal dialog."""
     screen.w.error_text.value = message
@@ -278,7 +301,7 @@ def refresh_profile_ui(screen: Screen) -> None:
     w, settings = screen.w, screen.settings
     is_arabic = settings.engine_profile == "mms_ara"
     is_mms = settings.engine_profile != "piper_kmr"
-    label_is_rtl = is_arabic or screen.page.rtl
+    label_is_rtl = is_arabic or is_rtl(screen.lang)
 
     w.text_input.rtl = is_arabic
     w.text_input.text_align = (
@@ -304,6 +327,16 @@ def refresh_profile_ui(screen: Screen) -> None:
     w.speaker_dropdown.disabled = is_mms
     if is_mms:
         pin_single_speaker(screen, is_arabic)
+    if is_arabic:
+        w.hawar_label.visible = False
+        w.hawar_value.visible = False
+        w.mms_note.value = screen.tr("mms_ara_note")
+        w.mms_note.visible = True
+    else:
+        w.hawar_label.visible = True
+        w.hawar_value.visible = True
+        w.mms_note.visible = False
+        w.mms_note.value = ""
     rebuild_sample_chips(screen)
 
 
@@ -325,7 +358,9 @@ def on_speed_change(screen: Screen, e: ft.ControlEvent) -> None:
     screen.page.update()
 
 
-# -------------------------------------------------------------------- player
+# =============================================================================
+# === 6. أحداث المشغل الصوتي ===================================================
+# =============================================================================
 def update_player_buttons(
     screen: Screen, state: PlaybackState, has_audio: bool
 ) -> None:
@@ -373,6 +408,7 @@ def on_playback_finished(screen: Screen) -> None:
 async def progress_loop(screen: Screen) -> None:
     """Poll the embedded player every 100 ms while audio is actually playing.
 
+    حلقة قصيرة كل 100ms تسأل المشغل: "أين وصلت؟" ثم تحدّث شريط التقدم والوقت.
     Polling instead of a timer keeps the bar honest: if the OS backend stops
     early (end of file, device lost) the UI notices on the next tick.
     """
@@ -478,17 +514,26 @@ async def handle_save_wav(screen: Screen, _: object = None) -> None:
         show_error(screen, screen.tr("save_failed", error=exc))
 
 
-# ------------------------------------------------------------- engine status
+# =============================================================================
+# === 7. حالة المحرك والجاهزية =================================================
+# =============================================================================
 def apply_ready_status(screen: Screen, meta: ModelMetadata) -> None:
     """Turn the badge green and rebuild the speaker list from the model."""
+    # نملأ قائمة المتحدثين من ميتاداتا النموذج. إذا كان المتحدث المحفوظ غير
+    # موجود في النموذج الجديد نعود للمتحدث الموصى به (54) حتى لا يحدث خطأ.
     w = screen.w
     w.status_icon.color = ft.Colors.GREEN
     w.status_text.value = screen.tr("model_ready")
-    w.status_details.value = ltr(
-        f"{meta.sample_rate} Hz | {meta.num_speakers} | ★ {meta.default_speaker_id}"
-    )
+    if meta.num_speakers <= 1:
+        details = f"{meta.sample_rate} Hz | {meta.num_speakers}"
+    else:
+        details = (
+            f"{meta.sample_rate} Hz | {meta.num_speakers} | ★ {meta.default_speaker_id}"
+        )
+    w.status_details.value = ltr(details)
     w.speaker_dropdown.options = [
-        ft.dropdown.Option(key=str(sid), text=label) for sid, label in meta.speakers
+        ft.dropdown.Option(key=str(sid), text=ltr(label))
+        for sid, label in meta.speakers
     ]
     default_id = str(meta.default_speaker_id)
     known_ids = {str(sid) for sid, _ in meta.speakers}
@@ -511,13 +556,18 @@ def refresh_engine_status(screen: Screen) -> None:
     show_error(screen, f"{status.message}\n{screen.tr('engine_hint')}")
 
 
-# ------------------------------------------------------------------ generate
+# =============================================================================
+# === 8. التوليد ===============================================================
+# =============================================================================
 async def run_synthesis(screen: Screen, tts_text: str, speaker_id: int, target_wav: Path):
     """Run the blocking ONNX/Piper call on a worker thread.
 
     ``asyncio.to_thread`` is what keeps the window responsive: the event loop
     stays free to repaint the progress bar while the CPU is busy.
     """
+    # asyncio.to_thread ينقل العمل الثقيل (تشغيل Piper أو نموذج MMS) إلى خيط
+    # (thread) منفصل. هكذا تبقى الواجهة تتحرك وشريط التقدم يظهر أثناء الانتظار.
+    # بدونه ستتجمد النافذة حتى ينتهي التوليد.
     settings = screen.settings
     dynamic_timeout = max(60.0, len(tts_text) * 0.15)
     return await asyncio.to_thread(
@@ -561,8 +611,17 @@ def validate_editor_text(screen: Screen) -> Optional[str]:
     The editor keeps the normalized text the user typed, while the engine gets
     its own prepared form; showing an error here means nothing is generated.
     """
+    raw_text = screen.w.text_input.value or ""
+    if not raw_text.strip():
+        empty_key = (
+            "validate_empty_ar"
+            if screen.settings.engine_profile == "mms_ara"
+            else "validate_empty_kmr"
+        )
+        show_error(screen, screen.tr(empty_key))
+        return None
     is_valid, normalized_text, validation_error = validate_kurmanji_input(
-        screen.w.text_input.value or "",
+        raw_text,
         max_chars=screen.settings.max_text_length,
     )
     if not is_valid:
@@ -581,6 +640,8 @@ def validate_editor_text(screen: Screen) -> Optional[str]:
 
 async def handle_generate(screen: Screen, _: object = None) -> None:
     """Validate the text, synthesize it, then load the WAV into the player."""
+    # الخطوات بالترتيب: تحقق من النص -> جهّز نسخة النطق -> عطّل الزر وأظهر
+    # شريط التقدم -> ولّد الصوت في الخيط الخلفي -> حمّله في المشغل وأظهر المقاييس.
     if screen.is_generating:
         return
     hide_error(screen)
@@ -615,7 +676,9 @@ async def handle_generate(screen: Screen, _: object = None) -> None:
         screen.page.update()
 
 
-# ------------------------------------------------------------ theme/settings
+# =============================================================================
+# === 9. الثيم وحوار الإعدادات ================================================
+# =============================================================================
 def toggle_theme(screen: Screen, _: object = None) -> None:
     """Flip dark/light mode and remember the choice."""
     go_dark = screen.page.theme_mode != ft.ThemeMode.DARK
@@ -730,7 +793,9 @@ def open_settings_dialog(screen: Screen, _: object = None) -> None:
     ))
 
 
-# ------------------------------------------------------- engine and language
+# =============================================================================
+# === 10. تبديل المحرك واللغة ==================================================
+# =============================================================================
 def apply_engine_profile(screen: Screen, profile: str) -> None:
     """Swap synthesis engine, model, speaker list and input direction."""
     chosen = profile if profile in ENGINE_PROFILES else "piper_kmr"
@@ -796,10 +861,11 @@ def apply_language(screen: Screen, lang: str) -> None:
     screen.settings.ui_language = chosen
     screen.settings.save()
     set_current_language(chosen)
-    screen.page.rtl = is_rtl(chosen)
+    screen.page.rtl = False
 
     relabel_ui(screen)
     refresh_profile_ui(screen)
+    apply_ui_rtl(screen)
     screen.w.language_dropdown.value = chosen
     refresh_engine_status(screen)
     screen.page.update()
@@ -818,7 +884,9 @@ def on_disconnect(screen: Screen, _: object = None) -> None:
     screen.session.shutdown()
 
 
-# ----------------------------------------------------------- window assembly
+# =============================================================================
+# === 11. تجميع النافذة ونقطة البداية ==========================================
+# =============================================================================
 def create_screen(page: ft.Page) -> Screen:
     """Load the settings, resolve the bundled model and build the engines."""
     settings = AppSettings.load()
@@ -852,12 +920,14 @@ def configure_window(screen: Screen) -> None:
     page = screen.page
     page.title = f"{APP_NAME} v{APP_VERSION}"
     page.window.width = 920
-    page.window.height = 760
+    page.window.height = 720
     page.window.min_width = 680
-    page.window.min_height = 620
-    page.padding = 20
+    page.window.min_height = 600
+    page.padding = 14
     page.scroll = ft.ScrollMode.AUTO
-    page.rtl = is_rtl(screen.lang)
+    # The page stays LTR so the Kurmanji editor is truly LTR even in the
+    # Arabic interface. Arabic sections opt into RTL with ``apply_ui_rtl``.
+    page.rtl = False
     page.theme = ft.Theme(color_scheme_seed=ft.Colors.TEAL, use_material3=True)
     page.dark_theme = ft.Theme(color_scheme_seed=ft.Colors.TEAL, use_material3=True)
     page.theme_mode = (
@@ -894,7 +964,8 @@ def build_layout(screen: Screen) -> None:
     screen.page.add(
         ft.Column(
             [w.header, w.error_banner, w.input_card, w.controls_card, w.player_card],
-            spacing=14,
+            spacing=8,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
     )
 
@@ -909,8 +980,35 @@ def on_speaker_changed(screen: Screen, event: ft.ControlEvent) -> None:
         screen.settings.save()
 
 
+def apply_ui_rtl(screen: Screen) -> None:
+    """Apply the interface direction to every section except the editor.
+
+    Flet 0.86 cannot force LTR inside an RTL page (``rtl=False`` only inherits),
+    so the page is LTR and Arabic sections wrap themselves in RTL instead. The
+    editor then follows the engine profile: RTL only for ``mms_ara``.
+    """
+    rtl = is_rtl(screen.lang)
+    w = screen.w
+    for control in (
+        w.header,
+        w.error_banner,
+        w.samples_header_row,
+        w.sample_chips,
+        w.input_label_row,
+        w.counters_row,
+        w.controls_card,
+        w.player_card,
+        w.mms_note,
+    ):
+        control.rtl = rtl
+
+
 def wire_events(screen: Screen) -> None:
-    """Attach every handler once, so the layout above stays declarative."""
+    """Attach every handler once, so the layout above stays declarative.
+
+    ربط الأحداث يعني: "عندما يحدث كذا (ضغطة زر، تغيير نص...) نفّذ الدالة كذا".
+    partial(screen) تثبّت كائن الشاشة مسبقاً حتى تصل كل دالة إلى شاشتها الصحيحة.
+    """
     w = screen.w
     w.error_close.on_click = lambda _: hide_error(screen)
     w.clear_button.on_click = lambda _: insert_sample_text(screen, "")
@@ -940,6 +1038,7 @@ async def main(page: ft.Page) -> None:
     build_layout(screen)
     wire_events(screen)
     refresh_profile_ui(screen)
+    apply_ui_rtl(screen)
     refresh_engine_status(screen)
     page.update()
 

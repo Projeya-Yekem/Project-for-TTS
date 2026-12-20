@@ -9,6 +9,11 @@ runs once per machine. Afterwards the app is fully offline: ``models/`` and
 never asks for a connection again.
 """
 
+# ملاحظة للمبتدئ: هذا هو الملف الوحيد الذي يتصل بالإنترنت، ويُشغَّل مرة واحدة:
+#   python setup_runtime.py
+# ينزّل: 1) برنامج Piper  2) نموذج كورمانجي (Piper)  3) نموذجَي MMS.
+# بعدها كل التشغيل اليومي يعمل بدون إنترنت لأن الملفات صارت داخل models/ وpiper/.
+
 from __future__ import annotations
 
 import json
@@ -24,9 +29,11 @@ from pathlib import Path
 from config import get_app_root
 from tts_engine import parse_model_metadata
 
-# Some Python distributions (e.g. MSYS2 on Windows) ship without a configured
-# CA bundle, which makes urllib fail with CERTIFICATE_VERIFY_FAILED. pip brings
-# certifi along, so prefer its bundle when available.
+# =============================================================================
+# === 1. عناوين التنزيل والإعدادات الأساسية ===================================
+# =============================================================================
+# بعض نسخ بايثون (مثل MSYS2 على ويندوز) لا تجد شهادة الأمان للأمان (CA bundle)،
+# فيفشل التنزيل برسالة CERTIFICATE_VERIFY_FAILED. مكتبة certifi تحل المشكلة.
 try:
     import certifi
 
@@ -59,6 +66,9 @@ MMS_MODELS = (
 )
 
 
+# =============================================================================
+# === 2. أدوات التنزيل وفك الضغط ==============================================
+# =============================================================================
 def _download_file(url: str, dest: Path) -> None:
     print(f"Downloading: {url}")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -85,6 +95,8 @@ def _flatten_release_folder(target_dir: Path) -> None:
     would leave the executable at ``piper/windows/piper/piper.exe``, a path that
     ``config.discover_default_piper`` never looks at.
     """
+    # أرشيف Piper الرسمي يحتوي مجلداً داخلياً اسمه piper/؛ ننقل محتوياته
+    # خطوة للأعلى حتى يبقى المسار بسيطاً: piper/windows/piper.exe
     nested = target_dir / "piper"
     if not nested.is_dir():
         return
@@ -109,6 +121,9 @@ def _select_model_files(siblings: list[str]) -> "tuple[str, str]":
     return onnx_name, config_name
 
 
+# =============================================================================
+# === 3. تنزيل Piper والنماذج الثلاثة =========================================
+# =============================================================================
 def install_piper(piper_dir: Path) -> Path:
     """Download and extract the official Piper CLI archive for the current OS."""
     system = platform.system()
@@ -166,7 +181,11 @@ def install_kurmanji_model(models_dir: Path) -> Path:
 
 
 def _write_mms_tokens(config_path: Path, tokens_path: Path) -> None:
-    """Convert a Phoonnx MMS phoneme map into sherpa-onnx tokens.txt format."""
+    """Convert a Phoonnx MMS phoneme map into sherpa-onnx tokens.txt format.
+
+    sherpa-onnx يقرأ الرموز من tokens.txt بصيغة "الرمز ثم رقمه" في كل سطر،
+    لذلك نحوّل خريطة phoneme_id_map الموجودة في config.json إلى هذا الشكل.
+    """
     config = json.loads(config_path.read_text(encoding="utf-8"))
     phoneme_map = config["phoneme_id_map"]
     lines = [
@@ -201,6 +220,9 @@ def install_mms_model(models_dir: Path, subdir: str, repo: str) -> Path:
     return onnx_path
 
 
+# =============================================================================
+# === 4. مزامنة مجلد dist والتشغيل الرئيسي ====================================
+# =============================================================================
 def copy_models_to_dist(models_dir: Path) -> None:
     """Keep an already-built dist/models folder in sync after a runtime fetch."""
     dist_models = get_app_root() / "dist" / "models"

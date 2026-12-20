@@ -1,22 +1,22 @@
-# إشعارات الملكية وتراخيص مكونات الطرف الثالث (THIRD-PARTY LICENSES)
+# إشعارات حقوق التأليف وتراخيص مكونات الطرف الثالث (THIRD-PARTY LICENSES)
 
 ## 1. ترخيص التطبيق الأساسي (MIT License)
-الكود البرمجي لتطبيق Kurmanji-TTS (الملفات: `main.py`, `ui_components.py`, `tts_engine.py`, `text_utils.py`, `audio_player.py`, `config.py`, `locales.py`, `setup_runtime.py`) منشور كمشروع مفتوح المصدر بموجب رخصة **MIT** (راجع ملف `LICENSE`).
-تبقى مكونات الطرف الثالث خاضعة لتراخيصها المستقلة الموضحة أدناه، ولا يجوز استخدام نماذج Meta MMS لأغراض تجارية بموجب رخصتها `CC-BY-NC 4.0`.
+تطبيق Kurmanji-TTS (الملفات البرمجية: `main.py`, `ui_components.py`, `tts_engine.py`, `text_utils.py`, `audio_player.py`, `config.py`, `locales.py`, `setup_runtime.py`) منشور كمشروع مفتوح المصدر بموجب رخصة **MIT** (راجع ملف `LICENSE` في جذر المستودع).
+حقوق التأليف (2026) محفوظة لفريق Kurmanji-TTS في جامعة روجآفا: لقمان آلا حسين، شرفان محمود عبدو، وأمينة فسيح حسين. ويُسمح بالاستخدام والنسخ والتعديل والتوزيع وفق شروط رخصة MIT المذكورة في ملف `LICENSE`.
 
 ## 2. التوافق القانوني للمكونات الخارجية
-- Flet (Apache License 2.0): متوافق بالكامل مع التطبيقات مغلقة المصدر مع الاحتفاظ بإشعار حقوق النشر.
-- ONNX Runtime (MIT License): متوافق بالكامل مع التطبيقات مغلقة المصدر.
-- Piper TTS & eSpeak NG (MIT / GPL-3.0-or-later): يتم عزلهما بالكامل عبر عملية نظام مستقلة (subprocess) دون ربط برمجي داخل كود Python، ويجلبهما المستخدم محلياً عبر setup_runtime.py لتجنب سريان التزامات GPL على الحزمة التنفيذية المغلقة.
-- نموذج atenax/kurmanci-tts-piper: يخضع لترخيص بطاقة النموذج على Hugging Face ويجلبه المستخدم محلياً عبر setup_runtime.py.
+- Flet (Apache License 2.0): إطار واجهة المستخدم؛ يُستخدم مع الاحتفاظ بإشعار حقوق النشر والترخيص.
+- ONNX Runtime (MIT License): مكتبة استدلال متوافقة مع رخصة MIT.
+- Piper TTS وeSpeak NG (MIT / GPL-3.0-or-later): يُشغَّلان كعملية نظام مستقلة (`subprocess`) دون ربط برمجي داخل كود Python، ويجلبهما المستخدم محلياً عبر `setup_runtime.py`؛ وتبقى التزامات GPL الخاصة بـeSpeak NG محصورة في الأداة الخارجية.
+- نموذج `atenax/kurmanci-tts-piper`: يخضع لترخيص `MIT` المعلن في بطاقة النموذج على Hugging Face، ويجلبه المستخدم محلياً عبر `setup_runtime.py`.
 - sherpa-onnx (Apache License 2.0): مكتبة استدلال محلية تُستخدم داخل العملية نفسها، وتُضمَّن ملفاتها الثنائية في الحزمة المستقلة مع إشعار الترخيص.
-- نماذج Meta MMS-TTS (`vits-mms-kmr`, `vits-mms-ara`) بصيغة ONNX: مرخّصة بموجب `CC-BY-NC 4.0`؛ تُجلب محلياً عبر setup_runtime.py وتُستخدم للبحث والتقييم غير التجاري.
+- نماذج Meta MMS-TTS (`mms_kmr`, `mms_ara`) بصيغة ONNX: مرخّصة بموجب `CC-BY-NC 4.0`؛ تُجلب محلياً عبر `setup_runtime.py` وتُستخدم للبحث والتقييم غير التجاري فقط.
 
 ## 3. مواصفات النموذج وترخيصه (تحقّق فعلي - 2026-11-18)
 تم التحقق من بطاقة النموذج وملف `model.onnx.json` بعد التنزيل الفعلي:
 
 - **الترخيص:** `MIT` (كما هو معلن في بطاقة النموذج على Hugging Face: `license: mit`).
-- **الملفات:** `model.onnx` بحجم **73.65 MB** و`model.onnx.json` بحجم **0.02 MB**.
+- **الملفات:** `model.onnx` بحجم **73.65 MiB** (`77,231,312` بايت) و`model.onnx.json` بحجم **0.02 MiB** (`20,106` بايت).
 - **معدل التردد:** **22,050 Hz**.
 - **عدد المتحدثين:** **90** (المعرّفات 0–89)، والمتحدث الموصى به **54** (موجود فعلياً في `speaker_id_map`).
 - **محرف الصوت:** eSpeak NG بصوت `ku`.
@@ -26,8 +26,8 @@
 > ملاحظة: ترخيص MIT الخاص بالنموذج يسمح بالاستخدام والتوزيع التجاري مع إرفاق إشعار حقوق النشر الأصلي.
 
 ## 4. أصوات Meta MMS-TTS عبر sherpa-onnx (تحقّق فعلي - 2026-11-18)
-- **الكورمانجية (`models/mms_kmr`):** `model.onnx` بحجم **114.01 MB** و`tokens.txt` بأبجدية Hawar اللاتينية (`ç, ê, î, ş, û`)، من تصدير `Phoonnx/vits-kmr_latn-mms-graphemes`.
-- **العربية (`models/mms_ara`):** `model.onnx` بحجم **114.02 MB** و`tokens.txt` بأبجدية عربية، من تصدير `Phoonnx/vits-ar-mms-graphemes`.
+- **الكورمانجية (`models/mms_kmr`):** `model.onnx` بحجم **108.73 MiB** (`114,014,648` بايت) و`tokens.txt` بأبجدية Hawar اللاتينية (`ç, ê, î, ş, û`)، من تصدير `Phoonnx/vits-kmr_latn-mms-graphemes`.
+- **العربية (`models/mms_ara`):** `model.onnx` بحجم **108.74 MiB** (`114,017,720` بايت) و`tokens.txt` بأبجدية عربية، من تصدير `Phoonnx/vits-ar-mms-graphemes`.
 - **معدل التردد:** **16,000 Hz** لكلا النموذجين.
 - **عدد المتحدثين:** **1** لكل نموذج (المعرّف `0`).
 - **الترخيص:** نماذج Meta MMS-TTS بموجب `CC-BY-NC 4.0`؛ sherpa-onnx بموجب `Apache-2.0`.

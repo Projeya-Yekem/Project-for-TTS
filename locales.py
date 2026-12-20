@@ -14,9 +14,23 @@ from __future__ import annotations
 
 from typing import Dict
 
+# =============================================================================
+# === 1. ثوابت اللغات =========================================================
+# =============================================================================
 SUPPORTED_LANGUAGES = ("ar", "ku", "en")
 RTL_LANGUAGES = ("ar",)
 
+# =============================================================================
+# === 2. قاموس الترجمات (نفس المفاتيح في اللغات الثلاث) ========================
+# =============================================================================
+# قاعدة مهمة: أي نص جديد يراه المستخدم يجب أن يُضاف إلى "ar" و"ku" و"en" بنفس
+# المفتاح، لأن الاختبار test_all_languages_have_identical_complete_keys يفشل
+# إذا اختلفت المفاتيح بين اللغات.
+#
+# لماذا نرى رموزاً مثل \u2066 و \u2069 في النصوص العربية؟
+# عندما يخلط النص العربي (يمين -> يسار) كلمات لاتينية مثل Kurmanji-TTS أو RTF،
+# قد يعكس عارض النص ترتيبها. الرمز \u2066 (LRI) يقول: "ما بعده اكتبه من اليسار"،
+# والرمز \u2069 (PDI) يقول: "انتهى العزل". هذه تسمى حروف عزل الاتجاه (BiDi isolates).
 TRANSLATIONS: Dict[str, Dict[str, str]] = {
     "ar": {
         # ------------------------------------------------------ window chrome
@@ -29,6 +43,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "label_chars": "الأحرف:",
         "label_words": "الكلمات:",
         "label_hawar": "حروف Hawar المكتشفة:",
+        "mms_ara_note": "ملاحظة: نموذج MMS العربي لا يدعم الأرقام والتشكيل — تُحذف عند التوليد.",
         "label_samples": "أمثلة نصية سريعة:",
         "clear_text": "مسح النص",
         "input_hint": "Mînak: Rojbaş! Ez dixwazim bi zimanê kurdî biaxivim...",
@@ -37,7 +52,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         # ------------------------------------------------------------- engine
         "engine_profile": "محرك النطق",
         "engine_profile_tooltip": "اختر محرك التوليد ونموذج اللغة",
-        "profile_piper_kmr": "Kurmancî — Piper (90 Speakers)",
+        "profile_piper_kmr": "Kurmancî — Piper (90)",
         "profile_mms_kmr": "Kurmancî — Meta MMS",
         "profile_mms_ara": "العربية — Meta MMS",
         "mms_speaker_0": "MMS Speaker 0",
@@ -102,7 +117,9 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "err_piper_failed": "فشل محرك Piper (رمز الخطأ {code}): {error}",
         "err_unknown": "خطأ غير معروف",
         "err_speaker_range": "معرّف المتحدث ({sid}) خارج النطاق المتاح (0..{maximum}).",
-        "validate_empty": "يرجى إدخال نص كورمانجي أولاً / Ji kerema xwe berê nivîsekê binivîse.",
+        "validate_empty": "يرجى إدخال نص أولاً.",
+        "validate_empty_kmr": "يرجى إدخال نص كورمانجي أولاً.",
+        "validate_empty_ar": "يرجى إدخال نص عربي أولاً.",
         "validate_too_long": "النص طويل جداً ({count} حرف). الحد الأقصى المسموح هو {maximum} حرف.",
         "validate_symbols": "النص يحتوي على رموز فقط دون كلمات قابلة للنطق.",
         "err_export_no_wav": "لا يوجد ملف صوتي مولّد حالياً للحفظ.",
@@ -129,6 +146,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "label_chars": "Tîp:",
         "label_words": "Peyv:",
         "label_hawar": "Tîpên Hawarê yên hatine dîtin:",
+        "mms_ara_note": "Têbînî: modela Erebî ya MMS jimar û teşkîlê piştgirî nake — ew tên jêbirin.",
         "label_samples": "Nimûneyên nivîsê yên bilez:",
         "clear_text": "Nivîsê paqij bike",
         "input_hint": "Mînak: Rojbaş! Ez dixwazim bi zimanê kurdî biaxivim...",
@@ -137,7 +155,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         # ------------------------------------------------------------- engine
         "engine_profile": "Motorê deng",
         "engine_profile_tooltip": "Motorê çêkirinê û modela zimanê hilbijêre",
-        "profile_piper_kmr": "Kurmancî — Piper (90 Speakers)",
+        "profile_piper_kmr": "Kurmancî — Piper (90)",
         "profile_mms_kmr": "Kurmancî — Meta MMS",
         "profile_mms_ara": "العربية — Meta MMS",
         "mms_speaker_0": "MMS Speaker 0",
@@ -203,6 +221,8 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "err_unknown": "Xeletiya nenas",
         "err_speaker_range": "Nasnameya axêverê ({sid}) di derveyî rêjeyê de ye (0..{maximum}).",
         "validate_empty": "Ji kerema xwe berê nivîsekê binivîse.",
+        "validate_empty_kmr": "Ji kerema xwe berê nivîseke Kurmancî binivîse.",
+        "validate_empty_ar": "Ji kerema xwe berê nivîseke Erebî binivîse.",
         "validate_too_long": "Nivîs pir dirêj e ({count} tîp). Sînor {maximum} tîp e.",
         "validate_symbols": "Nivîs tenê nîşane ye û peyvên bilêvkirinê tune ne.",
         "err_export_no_wav": "Tu pelê dengî yê çêkirî tune ye bo qeydkirinê.",
@@ -229,6 +249,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "label_chars": "Characters:",
         "label_words": "Words:",
         "label_hawar": "Hawar letters found:",
+        "mms_ara_note": "Note: the Arabic MMS model does not support digits or diacritics — they are removed.",
         "label_samples": "Quick text samples:",
         "clear_text": "Clear text",
         "input_hint": "Mînak: Rojbaş! Ez dixwazim bi zimanê kurdî biaxivim...",
@@ -237,7 +258,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         # ------------------------------------------------------------- engine
         "engine_profile": "Voice engine",
         "engine_profile_tooltip": "Choose the synthesis engine and language model",
-        "profile_piper_kmr": "Kurmancî — Piper (90 Speakers)",
+        "profile_piper_kmr": "Kurmancî — Piper (90)",
         "profile_mms_kmr": "Kurmancî — Meta MMS",
         "profile_mms_ara": "العربية — Meta MMS",
         "mms_speaker_0": "MMS Speaker 0",
@@ -302,7 +323,9 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "err_piper_failed": "Piper engine failed (error code {code}): {error}",
         "err_unknown": "unknown error",
         "err_speaker_range": "Speaker id ({sid}) is out of range (0..{maximum}).",
-        "validate_empty": "Please enter some Kurmanji text first.",
+        "validate_empty": "Please enter some text first.",
+        "validate_empty_kmr": "Please enter some Kurmanji text first.",
+        "validate_empty_ar": "Please enter some Arabic text first.",
         "validate_too_long": "Text is too long ({count} characters). Maximum allowed is {maximum}.",
         "validate_symbols": "The text contains only symbols with no pronounceable words.",
         "err_export_no_wav": "No generated audio file is available to save.",
@@ -321,13 +344,20 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 }
 
 
+# =============================================================================
+# === 3. دوال الترجمة واللغة الحالية ==========================================
+# =============================================================================
 def is_rtl(lang: str) -> bool:
     """Return True for right-to-left interface languages."""
     return lang in RTL_LANGUAGES
 
 
 def tr(lang: str, key: str, **kwargs: object) -> str:
-    """Translate a key, falling back to Arabic then English, and format placeholders."""
+    """Translate a key, falling back to Arabic then English, and format placeholders.
+
+    إذا لم يوجد المفتاح في اللغة المطلوبة نجرّب العربية ثم الإنجليزية ثم نرجع
+    المفتاح نفسه، حتى لا يظهر خطأ للمستخدم أبداً.
+    """
     template = TRANSLATIONS.get(lang, {}).get(key)
     if template is None:
         template = TRANSLATIONS["ar"].get(key, TRANSLATIONS["en"].get(key, key))
@@ -349,5 +379,9 @@ def set_current_language(lang: str) -> None:
 
 
 def msg(key: str, **kwargs: object) -> str:
-    """Translate using the process-wide language (for non-UI modules)."""
+    """Translate using the process-wide language (for non-UI modules).
+
+    تستخدمها الملفات غير المرئية (المحركات، معالجة النص، المشغل) لكتابة رسائل
+    الأخطاء بلغة الواجهة المختارة حالياً.
+    """
     return tr(_current_language, key, **kwargs)

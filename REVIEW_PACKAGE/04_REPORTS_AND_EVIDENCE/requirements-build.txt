@@ -1,0 +1,20 @@
+# Build / full-MMS dependencies for Kurmanji-TTS (native Windows CPython).
+#
+# Why a separate file?
+#   requirements.txt is enough to run the app and its Piper tests.
+#   sherpa-onnx (real Meta MMS tests) and PyInstaller (.exe build) are heavier
+#   and are installed only in the build environment. On the project machine
+#   that environment is .build-venv (native CPython 3.13.5):
+#
+#       py -3.13 -m venv .build-venv
+#       .build-venv\Scripts\python.exe -m pip install -r requirements-build.txt
+#       .build-venv\Scripts\python.exe tests\test_kurmanji_tts.py
+#       scripts\build_windows.bat
+#
+# .build-venv is the only environment on this machine (MSYS2 Python 3.12.11
+# cannot install the sherpa-onnx wheel). It runs all 35 tests.
+# Versions below are the ones measured on 2026-12-19.
+
+-r requirements.txt
+sherpa-onnx==2.0.1
+pyinstaller==6.22.3

@@ -36,6 +36,14 @@ from config import DEFAULT_SPEAKER_ID, get_app_root
 from locales import msg
 from text_utils import split_long_text
 
+# ملاحظة للمبتدئ: لماذا يوجد محركان مختلفان في هذا الملف؟
+# 1) Piper: برنامج خارجي (piper.exe) نناديه كعملية منفصلة. الوضع "الدافئ"
+#    يعني إبقاء البرنامج حياً في الذاكرة حتى لا يعاد تحميل النموذج في كل مرة.
+# 2) sherpa-onnx (MMS): مكتبة Python تعمل داخل البرنامج نفسه، تحمّل النموذج
+#    في ذاكرة العملية وتولّد الصوت مباشرة.
+# كلاهما ينفّذ نفس الدوال الثلاث: check_status / synthesize / close، لذلك
+# الواجهة لا تحتاج أن تعرف أي محرك يعمل في الخلفية.
+
 # Piper is a console program; on Windows it must not flash a black window each
 # time the one-shot fallback starts.
 _NO_WINDOW = (
@@ -43,7 +51,9 @@ _NO_WINDOW = (
 )
 
 
-# --------------------------------------------------------------- vocabulary
+# =============================================================================
+# === 1. أدوات مشتركة: الأخطاء وأنواع البيانات =================================
+# =============================================================================
 class TTSEngineError(Exception):
     """Raised when model validation, Piper execution, or WAV output fails."""
 
@@ -142,8 +152,13 @@ def _finish_result(
     )
 
 
+# =============================================================================
+# === 2. التحقق من ملف WAV وحساب النتائج =======================================
+# =============================================================================
 def verify_wav_file(wav_path: Path) -> Tuple[int, float]:
     """Validate that a WAV file exists with valid RIFF/PCM headers; return (rate, duration)."""
+    # لا نثق بالمحرك أنه "نجح": نفتح الملف بأنفسنا ونتأكد أن ترويسة WAV سليمة
+    # وأن الملف يحتوي إطارات صوتية حقيقية (أكبر من 44 بايت وهي حجم الترويسة).
     if not wav_path.exists():
         raise TTSEngineError(msg("err_wav_missing", path=wav_path))
 
@@ -186,7 +201,9 @@ class BaseTTSEngine:
         """Release whatever the engine keeps in memory."""
 
 
-# ------------------------------------------------------------ Piper metadata
+# =============================================================================
+# === 3. قراءة معلومات نموذج Piper ============================================
+# =============================================================================
 def _load_speaker_display_labels(model_dir: Path) -> Dict[int, str]:
     """Build short one-line speaker labels from an optional speaker_metadata.json."""
     metadata_path = Path(model_dir) / "speaker_metadata.json"
@@ -333,6 +350,9 @@ def _wait_for_stable_wav(proc: subprocess.Popen, output_wav: Path, timeout: floa
     only reliable signal that a line was processed is the output file appearing
     and its size staying identical across two consecutive polls.
     """
+    # في وضع --json-input لا يرسل Piper إشارة "انتهيت". الحل: نراقب حجم ملف
+    # الـWAV؛ إذا بقي الحجم ثابتاً في استطلاعين متتاليين نعتبره اكتمل.
+    # الفاصل 25ms صغير حتى نشعر بالانتهاء بسرعة.
     deadline = time.monotonic() + timeout
     last_size = -1
     stable_ticks = 0
@@ -352,7 +372,9 @@ def _wait_for_stable_wav(proc: subprocess.Popen, output_wav: Path, timeout: floa
     return False
 
 
-# ------------------------------------------------------------- Piper engine
+# =============================================================================
+# === 4. محرك Piper (عملية خارجية + وضع دافئ) ===================================
+# =============================================================================
 class KurmanjiTTSEngine(BaseTTSEngine):
     """Thread-safe Piper CLI wrapper supporting persistent warm-model synthesis."""
 
@@ -367,6 +389,9 @@ class KurmanjiTTSEngine(BaseTTSEngine):
         self.model_path = Path(model_path)
         self.preferred_speaker = preferred_speaker
         self.use_persistent_process = use_persistent_process
+        # RLock = قفل يمنع تشغيل عمليتي توليد في نفس اللحظة على نفس العملية
+        # الدافئة (مثلاً لو ضغط المستخدم زر التوليد مرتين بسرعة). حرف R يعني
+        # أن نفس الخيط يستطيع الدخول مرة أخرى بأمان (close يُستدعى داخل synthesize).
         self._lock = threading.RLock()
         self._proc: Optional[subprocess.Popen] = None
         self._loaded_model_key: Optional[str] = None
@@ -504,8 +529,10 @@ class KurmanjiTTSEngine(BaseTTSEngine):
             proc = self._start_persistent_process(length_scale, noise_scale, noise_w)
             if proc.stdin is None:
                 return False
-            # Only these keys are part of Piper's JSON input schema. Single-speaker
-            # voices (e.g. the Arabic Kareem model) crash when speaker_id is sent.
+            # Piper يقبل فقط: النص، مسار ملف الإخراج، ورقم المتحدث (إن كان
+            # النموذج متعدد المتحدثين). معاملات الصوت (length_scale ...) تُمرَّر
+            # كخيارات CLI عند بدء العملية لأن Piper يتجاهلها في JSON.
+            # نموذج بمتحدث واحد ينهار إذا أرسلنا له speaker_id.
             payload = {"text": text, "output_file": str(output_wav.resolve())}
             if self._metadata is None or self._metadata.num_speakers > 1:
                 payload["speaker_id"] = int(speaker_id)
@@ -579,6 +606,8 @@ class KurmanjiTTSEngine(BaseTTSEngine):
         timeout) silently falls back to a one-shot run, so the user still gets
         audio instead of an error they cannot act on.
         """
+        # إذا فشل الوضع الدافئ لأي سبب، نجرّب الوضع الفردي تلقائياً حتى يحصل
+        # المستخدم على صوت بدلاً من رسالة خطأ لا يستطيع فعل شيء حيالها.
         params = (text, output_wav, sid, ls, ns, nw, timeout)
         if self.use_persistent_process and self._synthesize_warm(*params):
             return "persistent-json-cli"
@@ -664,7 +693,9 @@ class KurmanjiTTSEngine(BaseTTSEngine):
         self.close()
 
 
-# -------------------------------------------------------------- MMS engine
+# =============================================================================
+# === 5. محرك Meta MMS عبر sherpa-onnx (يعمل داخل العملية نفسها) ================
+# =============================================================================
 class SherpaMMSEngine(BaseTTSEngine):
     """Meta MMS-TTS voice run through sherpa-onnx, kept warm in RAM.
 
@@ -679,6 +710,7 @@ class SherpaMMSEngine(BaseTTSEngine):
     def __init__(self, model_dir: Path, voice_lang: str = "kmr") -> None:
         self.model_dir = Path(model_dir)
         self.voice_lang = voice_lang if voice_lang in self.VOICE_LANGS else "kmr"
+        # نفس فكرة القفل في Piper: عملية توليد واحدة في كل مرة على النموذج.
         self._lock = threading.RLock()
         self._tts = None
         self._metadata: Optional[ModelMetadata] = None
@@ -766,6 +798,8 @@ class SherpaMMSEngine(BaseTTSEngine):
         distortion. An empty array means the model produced silence, which we
         treat as a failure rather than saving an unusable file.
         """
+        # sherpa يعيد أرقاماً عشرية بين -1 و1؛ ملف WAV 16-bit يحتاج أعداداً
+        # صحيحة. نضرب في 32767 ونقصّ أي قيمة خارج المدى حتى لا يحصل تشويش.
         pcm = array.array(
             "h",
             (
@@ -820,7 +854,9 @@ class SherpaMMSEngine(BaseTTSEngine):
             self._metadata = None
 
 
-# ------------------------------------------------------------------ router
+# =============================================================================
+# === 6. الراوتر UnifiedTTSEngine (يختار المحرك حسب اسم الملف الشخصي) ==========
+# =============================================================================
 class UnifiedTTSEngine:
     """Route synthesis to Piper Kurmanji or one of the two Meta MMS voices."""
 
@@ -861,7 +897,11 @@ class UnifiedTTSEngine:
         return self.mms[self.profile]
 
     def set_profile(self, profile: str) -> str:
-        """Activate one profile and free the RAM of the others."""
+        """Activate one profile and free the RAM of the others.
+
+        عند تبديل المحرك نغلق المحركات الأخرى لتحرير الذاكرة (كل نموذج MMS
+        حجمه حوالي 114 MB، ولا نحتاج أكثر من محرك واحد نشط في نفس الوقت).
+        """
         chosen = profile if profile in self.PROFILES else "piper_kmr"
         for name, engine in self.mms.items():
             if name != chosen:

@@ -23,6 +23,11 @@ from typing import Dict, List, Optional, Tuple
 from config import get_app_root
 from locales import msg
 
+# =============================================================================
+# === 1. ثوابت النص الكورمانجي والأمثلة الجاهزة ================================
+# =============================================================================
+# حروف Hawar التي تميّز الكورمانجية عن بقية اللغات اللاتينية.
+# وجودها في النص دليل أن المستخدم كتب كورمانجية، ونعرضها في العدّاد.
 KURMANJI_SPECIAL_CHARS = ("Ç", "ç", "Ê", "ê", "Î", "î", "Ş", "ş", "Û", "û", "X", "x", "W", "w")
 
 SAMPLE_KURMANJI_TEXTS: Dict[str, str] = {
@@ -54,6 +59,9 @@ SAMPLE_ARABIC_TEXTS: Dict[str, str] = {
     "أرقام وتشكيل": "في عام 2026، قرأ الطالبُ النصَّ المُشكَّلَ بوضوحٍ تامّ.",
 }
 
+# =============================================================================
+# === 2. تنظيف النص وتطبيع Unicode (NFC) والتحقق منه ===========================
+# =============================================================================
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\ufeff]")
 _MULTI_SPACE_RE = re.compile(r"[ \t\f\v]+")
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
@@ -85,6 +93,9 @@ def normalize_kurmanji_text(raw_text: str) -> str:
     vocabulary knows; then line endings; then invisible control characters; and
     only then whitespace, so trimming can never split a letter from its mark.
     """
+    # لماذا NFC؟ الحاسوب قد يمثّل الحرف Ç بطريقتين: حرف واحد جاهز، أو حرف C
+    # متبوعاً بعلامة cedilla. نموذج الصوت يعرف الشكل الأول فقط، لذلك نوحّد
+    # النص أولاً قبل أي شيء آخر حتى لا يختلف النطق بين "Ç" و"C+cedilla".
     if not raw_text:
         return ""
 
@@ -142,6 +153,11 @@ def validate_kurmanji_input(raw_text: str, max_chars: int = 5000) -> Tuple[bool,
     return True, normalized, ""
 
 
+# -----------------------------------------------------------------------------
+# === 3. تقسيم النصوص الطويلة (أداة مساعدة مُختبرة) =============================
+# -----------------------------------------------------------------------------
+# ملاحظة: هذه الدالة مُختبرة في tests/test_kurmanji_tts.py وتستدعيها طبقة MMS
+# لتقسيم النصوص الطويلة إلى مقاطع آمنة قبل تمريرها إلى sherpa-onnx.
 def split_long_text(normalized_text: str, max_chunk_chars: int = 400) -> List[str]:
     """Split long paragraphs cleanly on sentence boundaries if chunking is requested."""
     if len(normalized_text) <= max_chunk_chars:
@@ -172,8 +188,10 @@ def split_long_text(normalized_text: str, max_chunk_chars: int = 400) -> List[st
 
 
 # ---------------------------------------------------------------------------
-# Pronunciation preparation (eSpeak NG "ku" friendly text)
+# === 4. تجهيز النطق لـ Piper / eSpeak NG ======================================
 # ---------------------------------------------------------------------------
+# الفكرة: النص الذي يكتبه المستخدم يبقى كما هو، لكننا نرسل للمحرك "نسخة نطق"
+# أسهل عليه: الأرقام تُكتب ككلمات، الاختصارات تُهجّى، والقاموس يصلح النطق.
 
 _ONES: Dict[int, str] = {
     1: "yek", 2: "du", 3: "sê", 4: "çar", 5: "pênc",
@@ -242,6 +260,8 @@ def kurmanji_number_to_words(n: int) -> str:
     inconsistently and the MMS alphabet has no digits at all. The two guard
     clauses keep callers inside the range the lookup tables above cover.
     """
+    # مثال: 2026 -> "du hezar û bîst û şeş". نحتاجها لأن eSpeak يقرأ الأرقام
+    # بشكل غير ثابت، ونماذج MMS لا تعرف الأرقام أصلاً.
     if isinstance(n, bool) or not isinstance(n, int):
         raise TypeError("n must be an integer")
     if not 0 <= n <= 999_999:
@@ -295,6 +315,7 @@ def _apply_pronunciation_dict(text: str, dict_path: Optional[Path]) -> str:
     ``Text-to-Speech`` wins over a shorter ``TTS`` one, and the look-around
     guards keep ``CPU`` from rewriting the letters inside a longer word.
     """
+    # النص المعروض للمستخدم لا يتغير؛ هذه نسخة "للنطق" فقط ترسل للمحرك.
     replacements = _load_pronunciation_dict(dict_path)
     for key in sorted(replacements, key=len, reverse=True):
         pattern = re.compile(r"(?<!\w)" + re.escape(key) + r"(?!\w)", re.IGNORECASE)
@@ -308,6 +329,7 @@ def _spell_numbers_in_kurmanji(text: str) -> str:
     Percentages run first so their digits are consumed before the plain-number
     rule can see them a second time.
     """
+    # النسب أولاً حتى لا يتحول الرقم 50 في "50%" إلى كلمة قبل قراءة النسبة.
     text = _PERCENT_RE.sub(
         lambda m: f"ji sedî {kurmanji_number_to_words(int(m.group(1)))}", text
     )
@@ -328,6 +350,8 @@ def prepare_text_for_tts(
     The displayed text is never modified: this output is only what gets piped
     to the eSpeak NG / Piper engine.
     """
+    # هذا الطريق يخص Piper (eSpeak). لو كانت لغة النطق عربية نُبقي النص كما هو
+    # مع تشكيله وأرقامه، أما الكورمانجية فتمرّ بالقاموس ثم الأرقام ثم الاختصارات.
     if not normalized_text:
         return ""
 
@@ -341,8 +365,10 @@ def prepare_text_for_tts(
 
 
 # ---------------------------------------------------------------------------
-# sherpa-onnx Meta MMS friendly text (single-character vocabularies)
+# === 5. تجهيز النص لنماذج Meta MMS عبر sherpa-onnx =============================
 # ---------------------------------------------------------------------------
+# MMS يفهم الحروف نفسها (graphemes) وليس الفونيمات. أي حرف غير موجود في
+# tokens.txt قد يسبب تحذيراً أو يجعل المحرك يتجاهل جزءاً من الجملة، لذلك نحذفه.
 
 _MMS_TOKEN_DIRS = {"kmr": "mms_kmr", "ar": "mms_ara"}
 
@@ -378,10 +404,10 @@ def _strip_to_alphabet(text: str, allowed: frozenset[str]) -> str:
 def prepare_text_for_mms(normalized_text: str, voice_lang: str) -> str:
     """Normalize text for a Meta MMS character-vocabulary voice.
 
-    ``kmr`` spells numbers out in Kurmanji; ``ar`` strips Arabic diacritics
-    (tashkeel) and digits when absent from ``models/mms_ara/tokens.txt`` (which
-    contains 39 bare Arabic characters). Any character absent from ``tokens.txt``
-    is removed so sherpa-onnx never warns or drops sentences.
+    ``kmr`` spells numbers out in Kurmanji before filtering. ``ar`` is only
+    NFC-normalized: the Arabic MMS ``tokens.txt`` has no digits and no tashkeel,
+    so ``_strip_to_alphabet`` removes them (with punctuation) instead of letting
+    sherpa warn or split. Known limitation: ``mms_ara`` does not speak digits.
     """
     if not normalized_text:
         return ""

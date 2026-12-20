@@ -6,6 +6,7 @@
     "cpu_threads": 12,
     "ram_gb": 15.8
   },
+  "measurements_date": "2026-11-20",
   "source": "docs/smoke_results_2026-11-20.txt (every value below is a logged row)",
   "profiles": {
     "piper_kmr": {
@@ -75,8 +76,11 @@
     "peak_rss_mb_long_mms_ara": 1708.22
   },
   "tests": {
-    "passed": 34,
-    "total": 34
+    "passed": 35,
+    "total": 35,
+    "date": "2026-12-19",
+    "environment": ".build-venv (Python 3.13.5, sherpa-onnx 2.0.1)"
   },
-  "executable_bytes": 67839141
+  "executable_bytes": 86599436,
+  "executable_build_date": "2026-12-19"
 }
